@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  /* Expressive display + crisp body + mono */
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Semantic tokens mapped to runtime Light/Dark theme CSS variables */
+  --color-canvas: var(--iu-bg);
+  --color-surface: var(--iu-surface);
+  --color-surface-2: var(--iu-surface-2);
+  --color-ink: var(--iu-ink);
+  --color-muted: var(--iu-muted);
+  --color-line: var(--iu-border);
+  --color-cobalt: var(--iu-primary);
+  --color-cobalt-fg: var(--iu-primary-fg);
+  --color-cyan: var(--iu-secondary);
+  --color-indigo: var(--iu-indigo);
+
+  /* Viora semantic aliases */
+  --color-foreground: var(--iu-ink);
+  --color-background: var(--iu-bg);
+  --color-muted-foreground: var(--iu-muted);
+  --color-border: var(--iu-border);
+  --color-marigold: var(--iu-primary);
+  --color-teal: var(--iu-secondary);
+  --color-violet: var(--iu-indigo);
+  --color-coral: var(--iu-secondary);
+  --color-paper: var(--iu-ink);
+  --color-night: var(--iu-bg);
+  --color-night-2: var(--iu-surface);
+}
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --iu-bg: #EBF0F9;
+  --iu-bg-deep: #DCE5F5;
+  --iu-surface: #FFFFFF;
+  --iu-surface-2: #E4ECFA;
+  --iu-glass: rgba(255, 255, 255, 0.60);
+  --iu-glass-strong: rgba(255, 255, 255, 0.80);
+  --iu-ink: #080E21;
+  --iu-muted: #3F4E6C;
+  --iu-border: rgba(8, 14, 33, 0.16);
+  --iu-border-subtle: rgba(8, 14, 33, 0.10);
+  --iu-primary: #1D4ED8;          /* white on #1D4ED8 = 6.70:1 AA+ */
+  --iu-primary-fg: #FFFFFF;
+  --iu-primary-soft: rgba(29, 78, 216, 0.10);
+  --iu-secondary: #0891B2;
+  --iu-secondary-text: #0E7490;   /* on #EBF0F9/#FFFFFF = 5.0+:1 AA */
+  --iu-secondary-soft: rgba(8, 145, 178, 0.11);
+  --iu-indigo: #6D28D9;           /* white on #6D28D9 = 7.42:1 AAA */
+  --iu-indigo-soft: rgba(109, 40, 217, 0.10);
+  --iu-header-bg: rgba(235, 240, 249, 0.68);
+  --iu-card-shadow: 0 26px 60px -24px rgba(17, 37, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --iu-spot: rgba(37, 99, 235, 0.13);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --iu-bg: #050814;
+  --iu-bg-deep: #090E22;
+  --iu-surface: #0E1629;
+  --iu-surface-2: #16213C;
+  --iu-glass: rgba(14, 21, 44, 0.58);
+  --iu-glass-strong: rgba(11, 17, 36, 0.82);
+  --iu-ink: #F4F7FF;
+  --iu-muted: #98A7C4;
+  --iu-border: rgba(148, 179, 255, 0.22);
+  --iu-border-subtle: rgba(148, 179, 255, 0.12);
+  --iu-primary: #60A5FA;          /* #050814 on #60A5FA = 7.80:1 AAA */
+  --iu-primary-fg: #050814;
+  --iu-primary-soft: rgba(96, 165, 250, 0.15);
+  --iu-secondary: #22D3EE;        /* #050814 on #22D3EE = 11.19:1 AAA */
+  --iu-secondary-text: #22D3EE;
+  --iu-secondary-soft: rgba(34, 211, 238, 0.13);
+  --iu-indigo: #A78BFA;           /* #050814 on #A78BFA = 6.95:1 AA */
+  --iu-indigo-soft: rgba(167, 139, 250, 0.16);
+  --iu-header-bg: rgba(5, 8, 20, 0.68);
+  --iu-card-shadow: 0 32px 72px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(186, 210, 255, 0.16);
+  --iu-spot: rgba(56, 189, 248, 0.14);
+}

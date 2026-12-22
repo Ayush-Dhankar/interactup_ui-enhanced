@@ -1,0 +1,96 @@
+.iu-nav-bar, #main-sidebar {
+  --nav-glow: color-mix(in srgb, var(--iu-secondary) 14%, transparent);
+  --nav-accent: linear-gradient(115deg, var(--iu-primary), var(--iu-secondary));
+  background-color: var(--iu-glass-strong);
+  backdrop-filter: saturate(145%) blur(22px);
+  -webkit-backdrop-filter: saturate(145%) blur(22px);
+}
+.iu-nav-bar {
+  background-color: color-mix(in srgb, var(--iu-header-bg) 58%, var(--iu-bg));
+  box-shadow: inset 0 -1px 0 #ffffff0d, 0 6px 22px #0314380a;
+}
+.iu-nav-current {
+  display: none;
+  border-left: 1px solid var(--iu-border);
+  padding-left: 18px;
+  margin-left: 6px;
+  color: var(--iu-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (min-width: 768px) {
+  .iu-nav-current { display: block }
+  .iu-nav-current span { display: block; position: relative }
+  .iu-nav-current span::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--nav-accent);
+    transform-origin: left;
+  }
+}
+#main-sidebar {
+  background-image: radial-gradient(ellipse at top left, var(--nav-glow), transparent 46%);
+  background-color: color-mix(in srgb, var(--iu-surface) 65%, var(--iu-glass-strong));
+  box-shadow: 12px 0 52px #020d2c30;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+#main-sidebar nav { overscroll-behavior: contain; scrollbar-width: thin }
+#main-sidebar nav a { min-height: 43px }
+@media (max-height: 920px) {
+  #main-sidebar nav { padding-block: 12px }
+  #main-sidebar nav > div > div:not(:last-child) { margin-bottom: 12px }
+  #main-sidebar nav p { margin-bottom: 4px }
+  #main-sidebar nav a { min-height: 40px }
+}
+#main-sidebar [aria-current] > span:first-child {
+  background: linear-gradient(105deg, var(--iu-primary-soft), var(--nav-glow));
+  box-shadow: inset 0 0 0 1px var(--nav-glow);
+}
+#main-sidebar [aria-current] > span:nth-child(2) {
+  background: var(--nav-accent);
+  box-shadow: 0 0 10px var(--iu-primary-soft);
+}
+#main-sidebar [aria-current] > span:last-child {
+  background: var(--iu-secondary);
+  box-shadow: 0 0 0 4px var(--nav-glow);
+}
+:is(.iu-nav-bar, #main-sidebar) :is(a,button):focus-visible {
+  outline: 2px solid var(--iu-primary);
+  outline-offset: 2px;
+}
+#btn-theme-toggle { background: linear-gradient(115deg, var(--iu-surface), var(--nav-glow)) }
+@media (min-width: 640px) { #btn-theme-toggle { width: 94px; justify-content: center } }
+@media (max-width: 379px) {
+  .iu-nav-bar nav { padding-inline: 8px }
+  .iu-nav-bar nav > div { gap: 4px }
+  .iu-nav-bar #btn-team-login-trigger { padding-inline: 8px }
+  .iu-nav-bar [aria-label="InteractUp Home Lounge"] > span { font-size: 16px }
+}
+@media (max-height: 560px) {
+  #main-sidebar > div:last-child { padding-block: 6px }
+  #main-sidebar > div:last-child > * { margin-bottom: 3px }
+  #main-sidebar > div:first-child { height: 48px }
+}
+@media (hover: hover) {
+  :is(.iu-nav-bar, #main-sidebar) :is(a,button):hover {
+    box-shadow: 0 0 0 3px var(--nav-glow);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.iu-nav-bar, #main-sidebar) :is(a,button) {
+    transition: background-color .18s, color .18s, border-color .18s, box-shadow .2s, scale .14s;
+  }
+  :is(.iu-nav-bar, #main-sidebar) :is(a,button):active { scale: .97 }
+  :is(.iu-nav-bar, #main-sidebar) button[aria-pressed] svg { animation: nav-theme-in .25s ease-out }
+  .iu-nav-current span::after { animation: nav-section-in .3s ease-out }
+  #main-sidebar [aria-current] > span:first-child { animation: nav-section-in .3s ease-out; transform-origin: left }
+}
+@keyframes nav-section-in { from { opacity: 0; scale: .45 1 } }
+@keyframes nav-theme-in { from { opacity: .55; transform: rotate(-35deg) scale(.8) } }
+@media (prefers-reduced-motion: reduce) {
+  .iu-nav-bar, .iu-nav-bar *, #main-sidebar * { transition: none }
+  #main-sidebar nav a > span { translate: none }
+}

@@ -1,0 +1,321 @@
+@layer base {
+  :root {
+    --iu-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html {
+    background-color: var(--iu-bg);
+    color: var(--iu-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: clip;
+    transition: background-color 0.45s var(--iu-ease), color 0.35s var(--iu-ease);
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--iu-bg);
+    color: var(--iu-ink);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.032em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--iu-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature gradient italic accent word */
+.gradient-word {
+  background: linear-gradient(110deg, var(--iu-primary) 0%, var(--iu-secondary) 48%, var(--iu-indigo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+  padding-right: 0.08em;
+}
+
+/* Frosted layered glass surfaces */
+.glass-panel {
+  background: var(--iu-glass);
+  border: 1px solid var(--iu-border-subtle);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--iu-card-shadow);
+  transition: transform 0.38s var(--iu-ease),
+    border-color 0.32s var(--iu-ease),
+    box-shadow 0.38s var(--iu-ease),
+    background-color 0.38s var(--iu-ease);
+}
+
+.glass-btn-primary {
+  background: linear-gradient(120deg, #1D4ED8 0%, #6D28D9 100%);
+  color: #FFFFFF;
+  box-shadow: 0 16px 36px -12px rgba(29, 78, 216, 0.55);
+  transition: transform 0.35s var(--iu-ease),
+    box-shadow 0.35s var(--iu-ease),
+    filter 0.3s var(--iu-ease);
+}
+
+.glass-btn-primary:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 22px 44px -10px rgba(29, 78, 216, 0.68);
+  filter: brightness(1.06);
+}
+
+/* Layered interactive cards with subtle pointer-tracked sheen */
+.campus-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--iu-border-subtle);
+  background: var(--iu-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.42s var(--iu-ease),
+    border-color 0.35s var(--iu-ease),
+    box-shadow 0.42s var(--iu-ease);
+}
+
+.campus-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--iu-primary);
+  box-shadow: var(--iu-card-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.42s var(--iu-ease);
+    background: radial-gradient(
+      280px circle at var(--cx, 50%) var(--cy, 50%),
+      var(--iu-spot),
+      transparent 70%
+    );
+  }
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Subtle feathered transition bridges between sections (eliminates abrupt cuts) */
+.section-bridge-to-deep {
+  background: linear-gradient(180deg, transparent 0%, var(--iu-bg-deep) 100%);
+}
+
+.section-bridge-to-base {
+  background: linear-gradient(180deg, var(--iu-bg-deep) 0%, var(--iu-bg) 100%);
+}
+
+/* Subtle pointer-following blue/cyan light across hero headline letters */
+.headline-light-layer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .headline-light-layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition: opacity 0.4s var(--iu-ease);
+    background-image: radial-gradient(
+      220px circle at var(--hx, -999px) var(--hy, -999px),
+      rgba(8, 145, 178, 0.96) 0%,
+      rgba(29, 78, 216, 0.88) 38%,
+      transparent 72%
+    );
+    mix-blend-mode: normal;
+  }
+
+  html[data-theme="dark"] .headline-light-layer {
+    background-image: radial-gradient(
+      245px circle at var(--hx, -999px) var(--hy, -999px),
+      rgba(186, 230, 253, 0.98) 0%,
+      rgba(56, 189, 248, 0.92) 38%,
+      transparent 72%
+    );
+    mix-blend-mode: screen;
+  }
+}
+
+/* Perspective horizon grid */
+.horizon-grid {
+  background:
+    linear-gradient(to right, var(--iu-border-subtle) 1px, transparent 1px),
+    linear-gradient(to top, var(--iu-border-subtle) 1px, transparent 1px);
+  background-size: 56px 40px;
+  transform: perspective(500px) rotateX(62deg);
+  transform-origin: bottom center;
+  mask-image: linear-gradient(to top, black 0%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to top, black 0%, transparent 90%);
+}
+
+/* Monumental outlined background watermark */
+.watermark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--iu-border-subtle);
+  letter-spacing: -0.04em;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Perspective stage for floating 3D cards */
+.spatial-stage {
+  perspective: 1300px;
+  transform-style: preserve-3d;
+}
+
+.float-card {
+  transition: transform 0.42s var(--iu-ease), border-color 0.3s var(--iu-ease);
+  will-change: transform;
+}
+
+.float-card:hover {
+  border-color: var(--iu-secondary);
+}
+
+/* Live equalizer bars inside Speak Booth floating card */
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce 1.15s ease-in-out infinite;
+}
+
+/* Dual-direction kinetic marquees (pauses gracefully on hover) */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 30s linear infinite;
+}
+
+.marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 34s linear infinite;
+}
+
+.marquee-shell:hover .marquee-left,
+.marquee-shell:hover .marquee-right {
+  animation-play-state: paused;
+}
+
+/* Mobile SVG hotspot ping + counter-orbit */
+@keyframes hotspot-ping {
+  0% { transform: scale(0.75); opacity: 0.65; }
+  80%, 100% { transform: scale(2.25); opacity: 0; }
+}
+
+.hotspot-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hotspot-ping 2.6s var(--iu-ease) infinite;
+}
+
+@keyframes orbit-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbit-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.orbit-slow {
+  transform-origin: 240px 210px;
+  animation: orbit-slow 46s linear infinite;
+}
+
+.orbit-reverse {
+  transform-origin: 240px 210px;
+  animation: orbit-reverse 62s linear infinite;
+}
+
+/* Fallback static aurora gradient when WebGL is unavailable */
+.aurora-fallback {
+  background:
+    radial-gradient(58% 52% at 74% 38%, rgba(37, 99, 235, 0.20) 0%, transparent 72%),
+    radial-gradient(46% 44% at 54% 70%, rgba(8, 145, 178, 0.16) 0%, transparent 70%),
+    radial-gradient(42% 38% at 88% 20%, rgba(109, 40, 217, 0.15) 0%, transparent 68%);
+}
+
+/* FluidOrb fallback */
+.orb-fallback {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, #E0F2FE 0%, #22D3EE 42%, #1D4ED8 100%);
+  box-shadow: 0 20px 60px -18px rgba(29, 78, 216, 0.42);
+}
+
+/* Mobile SVG arc flow */
+@keyframes arc-dash {
+  to { stroke-dashoffset: -48; }
+}
+
+.globe-arc-flow {
+  stroke-dasharray: 8 16;
+  animation: arc-dash 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar,
+  .marquee-left,
+  .marquee-right,
+  .globe-arc-flow,
+  .hotspot-ring,
+  .orbit-slow,
+  .orbit-reverse {
+    animation: none;
+    stroke-dasharray: none;
+  }
+  .campus-card,
+  .campus-card:hover,
+  .float-card,
+  .glass-btn-primary:hover {
+    transform: none;
+  }
+}
+
+/* Removing this attribute restores the original hover and motion rules. */
+[data-decoration-paused],
+[data-decoration-paused]::after {
+  animation-play-state: paused !important;
+}
+
+/* Expand only the hit area. Wrapped filter rows share a 6px gap. */
+@media (any-pointer: coarse), (max-width: 640px) {
+  .touch-topic, .touch-invite { position: relative }
+  :is(.touch-pillar, .touch-topic, .touch-invite)::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+  }
+  .touch-topic::after { inset: -8px -4px }
+  .touch-invite::after { inset: -10px -4px }
+}

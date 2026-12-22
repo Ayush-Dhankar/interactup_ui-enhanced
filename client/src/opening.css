@@ -1,0 +1,71 @@
+.iu-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--iu-bg) 20%, var(--iu-bg-deep));
+  animation: iu-reveal 1.34s ease-in-out both;
+}
+.iu-opening svg {
+  width: min(73vw, 490px, 140vh);
+  overflow: visible;
+  animation: iu-lift 1.34s ease-in-out both;
+}
+.iu-opening button {
+  position: absolute;
+  right: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  padding: 10px 18px;
+  border: 1px solid var(--iu-border);
+  border-radius: 32px;
+  background: var(--iu-glass);
+  color: var(--iu-muted);
+  font: 600 13px var(--font-sans);
+  cursor: pointer;
+}
+.iu-routes {
+  stroke: var(--iu-secondary);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px var(--iu-secondary));
+}
+.iu-routes path {
+  stroke-dasharray: .36 1;
+  animation: iu-connect .72s cubic-bezier(.22,.62,.38,1) both;
+}
+.iu-routes path:nth-child(even) {
+  stroke: var(--iu-primary);
+  animation-delay: 70ms;
+}
+.iu-word {
+  stroke: var(--iu-ink);
+  animation: iu-settle .48s .26s both;
+}
+.iu-word path {
+  stroke-dasharray: 1;
+  animation: iu-write .47s .24s ease-out both;
+}
+@keyframes iu-connect {
+  from { stroke-dashoffset: .36 }
+  to { stroke-dashoffset: -1 }
+}
+@keyframes iu-write {
+  from { stroke-dashoffset: 1 }
+  to { stroke-dashoffset: 0 }
+}
+@keyframes iu-settle {
+  from { stroke: var(--iu-secondary); filter: drop-shadow(0 0 7px var(--iu-secondary)) }
+  to { stroke: var(--iu-ink); filter: none }
+}
+@keyframes iu-lift {
+  0%, 68% { transform: scale(1) }
+  100% { transform: scale(1.09) }
+}
+@keyframes iu-reveal {
+  0%, 67% { opacity: 1 }
+  100% { opacity: 0; visibility: hidden }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iu-opening { display: none }
+}

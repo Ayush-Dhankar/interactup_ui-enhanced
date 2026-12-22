@@ -1,0 +1,110 @@
+#view-gallery {
+  --gallery-aura: color-mix(in srgb, var(--iu-secondary) 17%, transparent);
+  --gallery-depth: color-mix(in srgb, var(--iu-primary) 13%, transparent);
+  position: relative;
+  overflow: clip;
+  background-image:
+    radial-gradient(ellipse at 87% 18%, var(--gallery-aura), transparent 47%),
+    radial-gradient(ellipse at 4% 65%, var(--gallery-depth), transparent 45%);
+  background-size: 100% 1100px;
+}
+.gallery-network {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+  color: var(--iu-primary);
+  opacity: .58;
+  mask-image: linear-gradient(100deg, #0004 25%, #000 72%);
+}
+#view-gallery .campus-card {
+  border-color: var(--iu-border);
+  background: linear-gradient(130deg, var(--iu-surface), var(--iu-glass-strong));
+  box-shadow: 0 4px 0 var(--iu-border-subtle), 0 16px 32px -16px #08193338;
+  transition-property: border-color, box-shadow, rotate, translate;
+  transition-duration: .28s;
+}
+#view-gallery .campus-card > div:first-child {
+  background: linear-gradient(145deg, var(--gallery-aura), var(--iu-bg) 50%, var(--gallery-depth));
+}
+#view-gallery .campus-card:is(:focus-visible, [data-active=true], :active) {
+  border-color: var(--iu-secondary);
+  box-shadow: 0 0 0 3px var(--gallery-aura), 0 16px 36px var(--gallery-depth);
+}
+#view-gallery :is(button, a):focus-visible {
+  outline: 3px solid var(--iu-primary);
+  outline-offset: 3px;
+}
+#view-gallery [role=tab][aria-selected=true] { box-shadow: 0 5px 16px var(--gallery-depth) }
+#view-gallery [role=tab]:hover { border-color: var(--iu-primary) }
+#gallery-lightbox-modal > div:last-child {
+  border-color: var(--iu-secondary);
+  box-shadow: 0 0 0 3px var(--gallery-aura), 0 28px 80px #02081780;
+  overflow-y: auto;
+}
+#gallery-lightbox-modal .gallery-media { flex: none }
+#gallery-lightbox-modal button:focus-visible { outline-color: #67e8f9 }
+#gallery-lightbox-modal button:hover { border-color: #67e8f9 }
+#gallery-lightbox-modal img { max-width: 100% }
+@media (max-width: 640px) {
+  .gallery-network { width: 175%; left: -60%; height: 560px }
+  /* Keep navigation off the poster, including small print and QR codes. */
+  #gallery-lightbox-modal .gallery-media {
+    flex-wrap: wrap;
+    max-height: none;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  #gallery-lightbox-modal .gallery-media :is(img, video) {
+    width: 100%;
+    max-height: 53svh;
+  }
+  #gallery-lightbox-modal .gallery-media button {
+    position: static;
+    translate: none;
+  }
+  #gallery-lightbox-modal .gallery-media button:first-of-type {
+    margin: 0 auto 0 12px;
+  }
+  #gallery-lightbox-modal .gallery-media button:last-of-type { margin-right: 12px }
+  #gallery-lightbox-modal .gallery-media + div { padding: 18px }
+}
+@media (hover: hover) and (pointer: fine) {
+  #view-gallery .campus-card:hover {
+    border-color: var(--iu-secondary);
+    box-shadow: 0 4px 0 var(--gallery-aura), 0 18px 35px -10px var(--gallery-depth);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-network path[stroke-dasharray] { animation: gallery-connect 15s linear infinite }
+  #view-gallery button:active { scale: .985 }
+  #gallery-lightbox-modal img, #gallery-lightbox-title { animation: gallery-in .24s ease-out }
+  @media (hover: hover) and (pointer: fine) {
+    #view-gallery .campus-card:hover {
+      transform: none;
+      translate: 0 -4px;
+      rotate: 1 -1 0 2.4deg;
+    }
+    #view-gallery .grid { perspective: 1600px }
+  }
+}
+@keyframes gallery-connect { to { stroke-dashoffset: -532 } }
+@keyframes gallery-in { from { opacity: .38; translate: 0 5px } }
+@media (prefers-reduced-motion: reduce) {
+  #view-gallery * { transition: none }
+  #view-gallery .campus-card span { scale: none }
+}
+
+/* The existing animated overlay supplies the backdrop and panel styling. */
+#gallery-lightbox-modal {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+#gallery-lightbox-modal::backdrop { background: transparent }

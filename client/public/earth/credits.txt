@@ -1,0 +1,4 @@
+Made with Natural Earth. Public domain, 1:50m land polygons.
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson
+https://github.com/nvkelso/natural-earth-vector#readme
+Relief, ocean shading and clouds are procedural illustrations.

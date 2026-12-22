@@ -1,0 +1,117 @@
+#view-booth {
+  --signal: var(--iu-primary);
+  --lamp: #57e7ff;
+}
+#view-booth[data-phase="recording"] {
+  --signal: #e34365;
+  --lamp: #ff5678;
+}
+#view-booth[data-phase="scored"] {
+  --signal: var(--iu-secondary);
+  --lamp: #4af6cd;
+}
+#view-booth .booth-stage {
+  background:
+    radial-gradient(circle at center, color-mix(in srgb, var(--lamp) 23%, transparent), transparent 55%),
+    radial-gradient(var(--iu-border) .7px, transparent 1px) center / 15px 15px,
+    var(--iu-glass);
+  box-shadow: inset 0 1px 0 #ffffff38, 0 16px 45px #0e368310;
+}
+.booth-dial {
+  position: absolute;
+  width: min(90%, 242px);
+  overflow: visible;
+  color: var(--signal);
+}
+.booth-mic {
+  position: relative;
+  width: 82px;
+  height: 146px;
+  filter: drop-shadow(0 10px 9px #08245145);
+}
+.booth-capsule {
+  position: absolute;
+  inset: 0 11px 39px;
+  border-radius: 32px;
+  overflow: hidden;
+  background: linear-gradient(95deg,#15233c,#577093 14%,#31476e 34%,#0a142c 78%,#253e61);
+  box-shadow: inset 0 1px 3px #c6eeff, inset -2px 0 5px #03091c;
+}
+.booth-capsule::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 44%;
+  background:
+    radial-gradient(#061126 1px, transparent 1.4px) center / 4px 4px,
+    linear-gradient(104deg,#243556,#d3f4ff 28%,#5c7b99 55%,#1d2e4e 90%);
+  border-bottom: 3px solid var(--lamp);
+  box-shadow: 0 1px 9px var(--lamp);
+}
+.booth-capsule::after {
+  content: '';
+  position: absolute;
+  left: 27px;
+  bottom: 21px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 9px var(--lamp);
+}
+.booth-stand {
+  position: absolute;
+  inset: 67px 0 27px;
+  border: 6px solid #52698b;
+  border-top: 0;
+  border-radius: 5px 5px 41px 41px;
+  box-shadow: 0 2px 0 #152345, inset 0 -2px 0 #adc7e7;
+}
+.booth-stand::before, .booth-stand::after {
+  content: '';
+  position: absolute;
+  background: linear-gradient(90deg,#263756,#859cbe,#1a2945);
+  border-radius: 6px;
+}
+.booth-stand::before { inset: 46px 30px -30px }
+.booth-stand::after { inset: 67px 8px -33px }
+#view-booth[data-phase="recording"] .booth-mic { scale: .72 }
+#view-booth[data-phase="recording"] .booth-dial { opacity: .65 }
+#view-booth .booth-action > div { max-width: 100% }
+#view-booth .booth-action .bg-night-2 { background: #101b35 }
+#view-booth .booth-action .text-paper { color: #f6f9ff }
+#view-booth .booth-action .bg-violet {
+  background: linear-gradient(110deg,#194dd3,#6336da);
+}
+#view-booth .booth-action .bg-teal { background: #71ebd6; color: #081633 }
+#view-booth button[aria-label="Cancel challenge"] {
+  padding: 11px;
+  background: #c62c50;
+  box-shadow: 0 0 0 3px #ff688632;
+}
+#view-booth button { white-space: nowrap }
+#view-booth button:enabled:hover { filter: brightness(1.12); box-shadow: 0 0 0 3px var(--iu-border) }
+#view-booth button:enabled:active { filter: brightness(.88) }
+@media (max-width: 480px) {
+  #view-booth .booth-stage { padding-inline: 14px }
+  #view-booth .booth-action .bg-night-2 > div { padding-inline: 9px; gap: 4px }
+  #view-booth #booth-scorecard > div:first-child { flex-wrap: wrap }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booth-mic { transition: scale .35s ease }
+  .booth-dial circle, .booth-dial { transition: stroke-dashoffset .35s, color .4s, opacity .4s }
+  #view-booth[data-phase="idle"] .booth-mic { animation: booth-float 5s ease-in-out infinite }
+  #view-booth[data-phase="recording"] .booth-capsule::after { animation: booth-light 1.6s ease-in-out infinite }
+  #view-booth button { transition: scale .14s, filter .18s, box-shadow .18s }
+  #view-booth button:enabled:active { scale: .96 }
+  #booth-topic-text, #view-booth[data-phase="scored"] .booth-mic { animation: booth-arrive .3s ease-out }
+}
+@keyframes booth-float { 50% { translate: 0 -4px } }
+@keyframes booth-light { 50% { opacity: .45 } }
+@keyframes booth-arrive { from { opacity: .35; translate: 0 4px } }
+/* Keep the ticking label readable during the shared button's character transitions. */
+#view-booth .booth-action [aria-live] [data-motion-pop-id] { display: none !important }
+#view-booth .booth-action [aria-live] .text-paper > span > span {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}

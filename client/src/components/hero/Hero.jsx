@@ -7,6 +7,7 @@ import { CAMPUS_HUBS } from '@/data/campusHubs'
 import { HeroAtmosphere } from './HeroAtmosphere'
 import { HeroGlobeFallback } from './HeroGlobeFallback'
 import { WebGLBoundary } from './WebGLBoundary'
+import { BlurText } from '@/components/viora/BlurText'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -263,7 +264,6 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
 
           <div
             ref={headlineWrapRef}
-            data-hero-reveal
             onPointerMove={handleHeadlineMove}
             onPointerLeave={handleHeadlineLeave}
             className="relative inline-block"
@@ -272,11 +272,41 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
               id="hero-heading"
               className="font-display text-[3rem] font-extrabold leading-[0.95] tracking-[-0.046em] text-[var(--iu-ink)] sm:text-[4.25rem] xl:text-[5rem]"
             >
-              Speak <span className="gradient-word">loud.</span>
+              <BlurText
+                as="span"
+                text="Speak"
+                immediate
+                delay={50}
+                stepDuration={0.32}
+                direction="bottom"
+              />{' '}
+              <BlurText
+                as="span"
+                text="loud."
+                immediate
+                delay={90}
+                stepDuration={0.34}
+                direction="bottom"
+                segmentClassName="gradient-word"
+              />
               <br />
-              Start before
+              <BlurText
+                as="span"
+                text="Start before"
+                immediate
+                delay={60}
+                stepDuration={0.32}
+                direction="bottom"
+              />
               <br />
-              you feel ready.
+              <BlurText
+                as="span"
+                text="you feel ready."
+                immediate
+                delay={55}
+                stepDuration={0.32}
+                direction="bottom"
+              />
             </h1>
 
             {/* Subtle pointer-following blue/cyan sheen clipped to letters (desktop + no reduced motion) */}
@@ -320,7 +350,7 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
             </button>
           </div>
 
-          {/* Crisp restrained metric strip */}
+          {/* Crisp restrained metric strip + community photo avatar cluster */}
           <div data-hero-reveal className="flex flex-wrap items-center gap-6 pt-2 text-xs">
             <div>
               <p className="font-display text-2xl font-extrabold tracking-tight text-[var(--iu-ink)]">
@@ -347,6 +377,27 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
               <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--iu-muted)]">
                 Free Peer Circles
               </p>
+            </div>
+            <div className="hidden items-center gap-2.5 sm:flex">
+              <div className="flex -space-x-2.5" aria-hidden="true">
+                {[
+                  '/assets/editorial/pathway-students.jpg',
+                  '/assets/editorial/global-circles.jpg',
+                  '/assets/editorial/workshop-leadership.jpg',
+                ].map((src) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    className="h-8 w-8 rounded-full object-cover ring-2 ring-[var(--iu-bg)]"
+                  />
+                ))}
+              </div>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--iu-muted)]">
+                Live cohorts
+              </span>
             </div>
           </div>
         </div>
@@ -456,6 +507,34 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
                   background: 'linear-gradient(90deg, var(--iu-primary), var(--iu-secondary))',
                 }}
               />
+            </div>
+          </button>
+
+          {/* Floating Magnetic Card 4: Authentic Weekly Live Stage Photo */}
+          <button
+            type="button"
+            onClick={() => onNavigateView('booth')}
+            className="group glass-panel absolute bottom-2 left-0 hidden w-[204px] overflow-hidden rounded-2xl p-1.5 text-left transition-transform duration-300 hover:-translate-y-1 cursor-pointer sm:block lg:-left-2 lg:bottom-6"
+          >
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-900">
+              <img
+                src="/assets/editorial/hero-stage.jpg"
+                alt="Student speaker on stage at an InteractUp weekly live session"
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"
+              />
+              <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-slate-950/65 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                Live Stage
+              </span>
+              <span className="absolute bottom-1.5 left-2 right-2 truncate text-[11px] font-bold text-white">
+                Weekly Speaking Rooms
+              </span>
             </div>
           </button>
 

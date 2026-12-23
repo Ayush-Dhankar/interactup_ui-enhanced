@@ -4,6 +4,7 @@ import { ArrowUpRight, Award, Users } from 'lucide-react'
 import { COMMITTEE_BENEFITS } from '@/data/innerPagesData'
 import { EXTERNAL_LINKS } from '@/data/mockPublicData'
 import { ORVELLE_EASE } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
 import { cn } from '@/lib/utils'
 
 export function CommitteePage() {
@@ -28,7 +29,15 @@ export function CommitteePage() {
               Leadership &amp; Governance
             </p>
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--iu-ink)] sm:text-5xl">
-              National Core <span className="gradient-word">Committee</span>
+              <BlurText as="span" text="National Core" immediate delay={50} stepDuration={0.3} />{' '}
+              <BlurText
+                as="span"
+                text="Committee"
+                immediate
+                delay={75}
+                stepDuration={0.32}
+                segmentClassName="gradient-word"
+              />
             </h1>
             <p className="text-sm leading-relaxed text-[var(--iu-muted)] sm:text-base">
               Recognizing our dedicated student and alumni leadership who steered InteractUp

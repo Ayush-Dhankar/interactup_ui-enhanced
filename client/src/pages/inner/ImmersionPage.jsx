@@ -3,6 +3,7 @@ import { ArrowUpRight, Building2, Calendar, Compass, MapPin } from 'lucide-react
 import { IMMERSION_PILLARS, IMMERSION_STAGES } from '@/data/innerPagesData'
 import { EXTERNAL_LINKS } from '@/data/mockPublicData'
 import { ORVELLE_EASE, Reveal } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
 
 export function ImmersionPage() {
   const reduce = useReducedMotion()
@@ -15,10 +16,11 @@ export function ImmersionPage() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Editorial Prospectus Header */}
         <motion.div
+          id="immersion-overview"
           initial={reduce ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.5, ease: ORVELLE_EASE }}
-          className="grid gap-8 border-b border-[var(--iu-border-subtle)] pb-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end"
+          className="scroll-mt-24 grid gap-8 border-b border-[var(--iu-border-subtle)] pb-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end"
         >
           <div className="space-y-3 sm:space-y-4">
             <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--iu-secondary-text)]">
@@ -26,8 +28,29 @@ export function ImmersionPage() {
               University Immersion Program · New Delhi Edition
             </p>
             <h1 className="font-display text-3xl font-extrabold sm:leading-[1.04] tracking-tight text-[var(--iu-ink)] sm:text-5xl">
-              Where academic theory meets{' '}
-              <span className="gradient-word">real-world execution.</span>
+              <BlurText
+                as="span"
+                text="Where academic theory meets"
+                immediate
+                delay={45}
+                stepDuration={0.3}
+              />{' '}
+              <BlurText
+                as="span"
+                text="real-world"
+                immediate
+                delay={65}
+                stepDuration={0.32}
+                segmentClassName="gradient-word"
+              />{' '}
+              <BlurText
+                as="span"
+                text="execution."
+                immediate
+                delay={80}
+                stepDuration={0.32}
+                segmentClassName="gradient-word"
+              />
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--iu-muted)]">
               Institutional experiential learning combining pedagogy, live market sprints,
@@ -57,7 +80,8 @@ export function ImmersionPage() {
         </motion.div>
 
         {/* Horizontal Hairline Strip — Deans, IQAC & Placement Cells */}
-        <Reveal className="border-b border-[var(--iu-border-subtle)] py-12">
+        <div id="immersion-pillars" className="scroll-mt-24">
+          <Reveal className="border-b border-[var(--iu-border-subtle)] py-12">
           <div className="mb-8 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--iu-primary)]">
             <Building2 size={14} aria-hidden />
             Designed for Deans, IQAC &amp; Placement Cells
@@ -81,9 +105,11 @@ export function ImmersionPage() {
             ))}
           </div>
         </Reveal>
+        </div>
 
         {/* Vertical Program Stage Timeline */}
-        <Reveal className="py-14">
+        <div id="immersion-stages" className="scroll-mt-24">
+          <Reveal className="py-14">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--iu-secondary-text)]">
@@ -121,9 +147,11 @@ export function ImmersionPage() {
             ))}
           </ol>
         </Reveal>
+        </div>
 
         {/* Honest Budget Estimator Reference Banner (zero invented pricing) */}
-        <Reveal>
+        <div id="immersion-estimator" className="scroll-mt-24">
+          <Reveal>
           <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)]/70 p-7 sm:flex-row sm:items-center sm:p-9">
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--iu-primary)]">
@@ -149,6 +177,7 @@ export function ImmersionPage() {
             </a>
           </div>
         </Reveal>
+        </div>
       </div>
     </section>
   )

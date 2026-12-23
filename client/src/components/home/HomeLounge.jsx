@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   AlertTriangle,
@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   Award,
   BarChart3,
+  Bookmark,
+  BookmarkCheck,
   Briefcase,
   Building2,
   ChevronDown,
@@ -18,13 +20,56 @@ import {
   PackageCheck,
   Rocket,
   SearchCheck,
+  X,
 } from 'lucide-react'
 import { Hero } from '@/components/hero/Hero'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Reveal } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
+import { SwipeDeck } from '@/components/viora/SwipeDeck'
+import { FEATURED_EXPERIENCES } from '@/data/featuredExperiences'
+import { useSavedExperiences } from '@/hooks/useSavedExperiences'
 import { cn } from '@/lib/utils'
 
 const PATHWAY_ICONS = { GraduationCap, Briefcase, Rocket }
+const PATHWAY_IMAGES = {
+  students: {
+    src: '/assets/editorial/pathway-students.jpg',
+    alt: 'College students debating and collaborating in a sunlit campus amphitheater circle',
+  },
+  professionals: {
+    src: '/assets/editorial/pathway-professionals.jpg',
+    alt: 'Young working professionals discussing career insights around a modern lounge table',
+  },
+  builders: {
+    src: '/assets/editorial/pathway-builders.jpg',
+    alt: 'Student founder pitching an early-stage startup prototype to peers in an innovation studio',
+  },
+}
+
+const COMMUNITY_STORY_CARDS = [
+  {
+    src: '/assets/editorial/global-circles.jpg',
+    alt: 'International students connecting around laptops during a global student meetup',
+    tag: 'Global Circles',
+    title: 'Connect across borders & time zones',
+    target: 'matchmaker',
+  },
+  {
+    src: '/assets/editorial/workshop-leadership.jpg',
+    alt: 'Student leader facilitating an interactive campus leadership workshop',
+    tag: 'Workshops',
+    title: 'Lead live seminars & debates',
+    target: 'immersion',
+  },
+  {
+    src: '/assets/editorial/campus-community.jpg',
+    alt: 'Diverse university students smiling and walking together across a modern campus quad',
+    tag: '45+ Campuses',
+    title: 'Real friendships beyond screens',
+    target: 'home-campus-collab-section',
+  },
+]
 const TRACK_ICONS = {
   SearchCheck,
   Building2,
@@ -48,7 +93,36 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
   const [selectedTrackId, setSelectedTrackId] = useState(data.liveProjects[0]?.id)
   const [initiativeFilter, setInitiativeFilter] = useState('All')
   const [openFaq, setOpenFaq] = useState(0)
+  const [activeExperience, setActiveExperience] = useState(FEATURED_EXPERIENCES[0])
+  const [deckFeedback, setDeckFeedback] = useState(null)
+  const deckRef = useRef(null)
+  const feedbackTimerRef = useRef(null)
+  const { savedIds, saveId, removeId } = useSavedExperiences()
   const reduce = useReducedMotion()
+
+  useEffect(() => () => {
+    if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current)
+  }, [])
+
+  const flashDeckFeedback = (tone, message) => {
+    if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current)
+    setDeckFeedback({ tone, message })
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setDeckFeedback(null)
+      feedbackTimerRef.current = null
+    }, 2200)
+  }
+
+  const handleSaveExperience = (item) => {
+    saveId(item.id)
+    flashDeckFeedback('save', `Saved "${item.name}"`)
+  }
+
+  const handleSkipExperience = (item) => {
+    flashDeckFeedback('skip', `Skipped to next · ${item.badge}`)
+  }
+
+  const savedExperiences = FEATURED_EXPERIENCES.filter((item) => savedIds.includes(item.id))
 
   const selectedTrack =
     data.liveProjects.find((t) => t.id === selectedTrackId) ?? data.liveProjects[0]
@@ -76,7 +150,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
   }
 
   return (
-    <div id="view-home" className="w-full">
+    <div id="view-home" className="relative w-full">
       {/* 1. Spacious Centered Hero + 3D Connected Campus Globe */}
       <Hero
         theme={theme}
@@ -85,7 +159,10 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       />
 
       {/* 2. Manifesto Band — SVG Arc Stroke-Draw Reveal + Full Quote */}
-      <section className="relative overflow-x-clip border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg-deep)] py-16 sm:py-24">
+      <section
+        id="home-manifesto"
+        className="scroll-mt-16 relative overflow-x-clip border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg-deep)] py-16 sm:py-24"
+      >
         <svg
           aria-hidden="true"
           viewBox="0 0 1200 44"
@@ -115,11 +192,36 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
 
         <Reveal className="mx-auto max-w-5xl px-5 text-center sm:px-8">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--iu-primary)]">
-            Don&apos;t Just Watch. Jump In!
+            Don&apos;t Just Watch.{' '}
+            <BlurText
+              as="span"
+              text="Jump In!"
+              animateBy="letters"
+              direction="bottom"
+              delay={35}
+              stepDuration={0.28}
+            />
           </p>
           <blockquote className="mx-auto mt-4 max-w-4xl font-display text-3xl font-extrabold italic leading-tight tracking-tight text-[var(--iu-ink)] sm:text-4xl lg:text-5xl">
-            &ldquo;{data.hero.headlineLine1}{' '}
-            <span className="gradient-word">{data.hero.headlineHighlight}</span>&rdquo;
+            &ldquo;
+            <BlurText
+              as="span"
+              text={data.hero.headlineLine1}
+              animateBy="words"
+              direction="bottom"
+              delay={48}
+              stepDuration={0.34}
+            />{' '}
+            <BlurText
+              as="span"
+              text={data.hero.headlineHighlight}
+              animateBy="words"
+              direction="bottom"
+              delay={55}
+              stepDuration={0.34}
+              segmentClassName="gradient-word"
+            />
+            &rdquo;
           </blockquote>
           <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-[var(--iu-muted)] sm:text-base">
             {data.hero.subtitle}
@@ -187,6 +289,46 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
               )
             })}
           </div>
+
+          {/* Editorial 3-photo community story strip */}
+          <div className="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-3">
+            {COMMUNITY_STORY_CARDS.map((card, idx) => (
+              <motion.button
+                key={card.tag}
+                type="button"
+                onClick={() => handleQuickEntry(card.target)}
+                initial={reduce ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{
+                  duration: reduce ? 0 : 0.6,
+                  delay: reduce ? 0 : idx * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)] text-left shadow-[var(--iu-card-shadow)] cursor-pointer"
+              >
+                <img
+                  src={card.src}
+                  alt={card.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-slate-950/82 via-slate-950/20 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                  <span className="inline-block rounded-full bg-white/18 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                    {card.tag}
+                  </span>
+                  <p className="mt-2 font-display text-base font-bold leading-snug text-white sm:text-lg">
+                    {card.title}
+                  </p>
+                </div>
+              </motion.button>
+            ))}
+          </div>
         </Reveal>
       </section>
 
@@ -194,7 +336,10 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       <div aria-hidden className="section-bridge-to-base h-10 w-full" />
 
       {/* 3. Our Work Promise — Development & Happiness */}
-      <section className="border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] pb-20 pt-10">
+      <section
+        id="home-work-promise"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] pb-20 pt-10"
+      >
         <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <SectionHeading
@@ -226,29 +371,47 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {data.workPromise.map((pathway) => {
               const Icon = PATHWAY_ICONS[pathway.icon] || GraduationCap
+              const photo = PATHWAY_IMAGES[pathway.id]
               return (
                 <article
                   key={pathway.id}
                   onPointerMove={handleCardPointer}
-                  className="campus-card spotlight-card flex flex-col rounded-3xl p-7"
+                  className="campus-card spotlight-card group flex flex-col overflow-hidden rounded-3xl"
                 >
-                  <span
-                    className={cn(
-                      'inline-flex h-11 w-11 items-center justify-center rounded-2xl',
-                      BADGE_STYLE[pathway.accent]
-                    )}
-                  >
-                    <Icon size={20} aria-hidden />
-                  </span>
-                  <h3 className="mt-5 font-display text-2xl font-bold text-[var(--iu-ink)]">
-                    {pathway.title}
-                  </h3>
-                  <p className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--iu-primary)]">
-                    {pathway.subtitle}
-                  </p>
-                  <p className="mt-3.5 text-sm leading-relaxed text-[var(--iu-muted)]">
-                    {pathway.description}
-                  </p>
+                  {photo && (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--iu-surface-2)]">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"
+                      />
+                      <span
+                        className={cn(
+                          'absolute bottom-3 left-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-[var(--iu-glass-strong)] shadow-sm backdrop-blur-md',
+                          BADGE_STYLE[pathway.accent]
+                        )}
+                      >
+                        <Icon size={18} aria-hidden />
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex flex-1 flex-col p-6 pt-5">
+                    <h3 className="font-display text-2xl font-bold text-[var(--iu-ink)]">
+                      {pathway.title}
+                    </h3>
+                    <p className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--iu-primary)]">
+                      {pathway.subtitle}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--iu-muted)]">
+                      {pathway.description}
+                    </p>
+                  </div>
                 </article>
               )
             })}
@@ -290,17 +453,26 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                 className="spotlight-card relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] p-7 shadow-[var(--iu-card-shadow)] sm:p-9"
               >
                 <div>
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]',
-                      BADGE_STYLE[selectedTrack.accent]
-                    )}
-                  >
-                    <SelectedTrackIcon size={13} aria-hidden />
-                    {selectedTrack.status}
-                  </span>
+                  {/* Field Execution Editorial Banner */}
+                  <div className="relative -mx-1 -mt-1 mb-6 aspect-[16/8.2] overflow-hidden rounded-2xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface-2)]">
+                    <img
+                      src="/assets/editorial/live-projects-field.jpg"
+                      alt="College students reviewing live field audit notes on a tablet inside a modern atrium"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[50%_26%]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/10 to-transparent"
+                    />
+                    <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                      <SelectedTrackIcon size={12} aria-hidden />
+                      {selectedTrack.status}
+                    </span>
+                  </div>
 
-                  <h3 className="mt-6 font-display text-3xl font-bold text-[var(--iu-ink)] sm:text-4xl">
+                  <h3 className="font-display text-3xl font-bold text-[var(--iu-ink)] sm:text-4xl">
                     {selectedTrack.title}
                   </h3>
                   <p className="mt-2 text-sm font-semibold text-[var(--iu-ink)]/85">
@@ -482,6 +654,160 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
         </Reveal>
       </section>
 
+      {/* 5.5. Featured Experiences — Interactive SwipeDeck Showcase */}
+      <section
+        id="home-experiences-section"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg-deep)]/65 py-20"
+      >
+        <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-12">
+            {/* Left Copy + Controls + Saved Picks */}
+            <div className="space-y-6">
+              <SectionHeading
+                eyebrow="Community Moments · Swipe to Curate"
+                title="Inside Real InteractUp Sessions"
+                subtitle="Swipe right to save talks, debates, and city mixers to your shortlist, or swipe left to flip to the next authentic session from our archive."
+              />
+
+              {/* Live Active Card Summary + Accessible Action Controls */}
+              {activeExperience && (
+                <div className="rounded-2xl border border-[var(--iu-border-subtle)] bg-[var(--iu-glass-strong)] p-5 backdrop-blur-md">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-[var(--iu-primary-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--iu-primary)]">
+                      {activeExperience.badge}
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--iu-muted)]">
+                      {savedIds.includes(activeExperience.id) ? 'Saved to shortlist' : 'Drag or use buttons'}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-xl font-bold text-[var(--iu-ink)]">
+                    {activeExperience.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--iu-muted)]">
+                    {activeExperience.meta}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => deckRef.current?.swipeLeft()}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--iu-border)] bg-[var(--iu-bg)] px-4 py-2 text-xs font-semibold text-[var(--iu-ink)] transition-colors hover:border-[var(--iu-primary)] cursor-pointer"
+                    >
+                      <span>Skip</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deckRef.current?.swipeRight()}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--iu-primary)] px-4 py-2 text-xs font-semibold text-[var(--iu-primary-fg)] transition-opacity hover:opacity-95 cursor-pointer"
+                    >
+                      {savedIds.includes(activeExperience.id) ? (
+                        <BookmarkCheck size={14} aria-hidden />
+                      ) : (
+                        <Bookmark size={14} aria-hidden />
+                      )}
+                      <span>{savedIds.includes(activeExperience.id) ? 'Saved' : 'Save Highlight'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateView(activeExperience.targetView || 'gallery')}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)] px-4 py-2 text-xs font-semibold text-[var(--iu-ink)] transition-colors hover:border-[var(--iu-secondary)] hover:text-[var(--iu-secondary-text)] cursor-pointer"
+                    >
+                      <span>Explore</span>
+                      <ArrowRight size={13} aria-hidden />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Saved Shortlist Strip */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--iu-muted)]">
+                    Saved Highlights ({savedExperiences.length})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateView('gallery')}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--iu-primary)] hover:underline cursor-pointer"
+                  >
+                    <span>Open Full Archive</span>
+                    <ArrowRight size={12} aria-hidden />
+                  </button>
+                </div>
+
+                {savedExperiences.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {savedExperiences.map((item) => (
+                      <span
+                        key={item.id}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--iu-primary)]/30 bg-[var(--iu-primary-soft)] px-3 py-1 text-xs font-medium text-[var(--iu-ink)]"
+                      >
+                        <span className="max-w-[180px] truncate">{item.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeId(item.id)}
+                          aria-label={`Remove ${item.name} from saved highlights`}
+                          className="rounded-full p-0.5 text-[var(--iu-muted)] transition-colors hover:text-[var(--iu-ink)] cursor-pointer"
+                        >
+                          <X size={11} aria-hidden />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[var(--iu-muted)]">
+                    No highlights saved yet — swipe right on any card to build your shortlist.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Right Interactive SwipeDeck */}
+            <div className="relative flex flex-col items-center">
+              <SwipeDeck
+                ref={deckRef}
+                items={FEATURED_EXPERIENCES}
+                saveLabel="Save"
+                skipLabel="Next"
+                imageFit="contain"
+                onSave={handleSaveExperience}
+                onSkip={handleSkipExperience}
+                onTopChange={setActiveExperience}
+                onCardClick={(item) => onNavigateView(item?.targetView || 'gallery')}
+                className="min-h-[395px]"
+                ariaLabel="Featured InteractUp community experiences. Drag right to save, drag left for next, or press Left and Right arrow keys."
+              />
+
+              <div className="mt-2 flex h-7 items-center justify-center" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  {deckFeedback ? (
+                    <motion.span
+                      key={deckFeedback.message}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: reduce ? 0 : 0.2 }}
+                      className={cn(
+                        'rounded-full px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em]',
+                        deckFeedback.tone === 'save'
+                          ? 'bg-[var(--iu-primary-soft)] text-[var(--iu-primary)]'
+                          : 'bg-[var(--iu-surface)] text-[var(--iu-muted)] border border-[var(--iu-border-subtle)]'
+                      )}
+                    >
+                      {deckFeedback.message}
+                    </motion.span>
+                  ) : (
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--iu-muted)]/80">
+                      ← Drag to flip · Tap to explore →
+                    </span>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
       {/* Feathered transition bridge */}
       <div aria-hidden className="section-bridge-to-deep h-10 w-full opacity-55" />
 
@@ -515,6 +841,38 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                 >
                   <span>Brand &amp; Audit Partnerships</span>
                 </button>
+              </div>
+
+              {/* Overlapping Campus Community Photo Collage */}
+              <div className="relative pt-4 pb-6 sm:pb-10">
+                <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface-2)] shadow-[var(--iu-card-shadow)]">
+                  <img
+                    src="/assets/editorial/campus-community.jpg"
+                    alt="Diverse university students walking and laughing across a modern sunlit campus quad"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"
+                  />
+                  <span className="absolute bottom-3.5 left-4 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                    45+ Partner Campuses
+                  </span>
+                </div>
+
+                <div className="group absolute -bottom-1 right-4 hidden w-[42%] max-w-[230px] overflow-hidden rounded-2xl border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] shadow-2xl ring-4 ring-[var(--iu-bg)] transition-transform duration-500 hover:-translate-y-1 sm:block">
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <img
+                      src="/assets/editorial/workshop-leadership.jpg"
+                      alt="Student leader hosting an interactive campus workshop seminar"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -638,7 +996,21 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
             onPointerMove={handleCardPointer}
             className="spotlight-card relative overflow-hidden rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] p-7 shadow-[var(--iu-card-shadow)] sm:p-10"
           >
-            <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            {/* Subtle masked global community photo backdrop */}
+            <img
+              src="/assets/editorial/global-circles.jpg"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[58%] object-cover object-center opacity-20 md:block"
+              style={{
+                maskImage: 'linear-gradient(to left, black 10%, transparent 92%)',
+                WebkitMaskImage: 'linear-gradient(to left, black 10%, transparent 92%)',
+              }}
+            />
+
+            <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
               <SectionHeading
                 eyebrow="Centralized Application Portal"
                 title="Access Open Forms & Community Admins"
@@ -676,7 +1048,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
               </div>
             </div>
 
-            <div className="mt-8 border-t border-[var(--iu-border-subtle)] pt-5 text-xs text-[var(--iu-muted)]">
+            <div className="relative z-10 mt-8 border-t border-[var(--iu-border-subtle)] pt-5 text-xs text-[var(--iu-muted)]">
               <strong className="text-[var(--iu-ink)]">UI Review Note:</strong> Dynamic form
               catalog inside <code className="text-[var(--iu-secondary-text)]">#forms-portal-container</code> is
               populated at runtime on the live site and marked <em>unverified</em> until

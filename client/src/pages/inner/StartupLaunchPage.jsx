@@ -3,6 +3,7 @@ import { ArrowUpRight, Rocket } from 'lucide-react'
 import { STARTUP_GUIDELINES } from '@/data/innerPagesData'
 import { EXTERNAL_LINKS } from '@/data/mockPublicData'
 import { ORVELLE_EASE, Reveal } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
 
 export function StartupLaunchPage() {
   const reduce = useReducedMotion()
@@ -26,7 +27,15 @@ export function StartupLaunchPage() {
               Builders Launchpad
             </p>
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--iu-ink)] sm:text-5xl">
-              Startup <span className="gradient-word">Launchpad</span>
+              <BlurText as="span" text="Startup" immediate delay={55} stepDuration={0.3} />{' '}
+              <BlurText
+                as="span"
+                text="Launchpad"
+                immediate
+                delay={80}
+                stepDuration={0.32}
+                segmentClassName="gradient-word"
+              />
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--iu-muted)]">
               Turn theories into real execution. Co-create early-stage products and track

@@ -3,6 +3,7 @@ import { ArrowUpRight, Brain, Lock } from 'lucide-react'
 import { NUTRIENTS_STEPS } from '@/data/innerPagesData'
 import { EXTERNAL_LINKS } from '@/data/mockPublicData'
 import { ORVELLE_EASE, Reveal } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
 
 export function MindNutrientsPage() {
   const reduce = useReducedMotion()
@@ -25,7 +26,15 @@ export function MindNutrientsPage() {
             Peer Intellectual Hub
           </p>
           <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[var(--iu-ink)] sm:text-5xl">
-            Mind <span className="gradient-word">Nutrients</span>
+            <BlurText as="span" text="Mind" immediate delay={55} stepDuration={0.3} />{' '}
+            <BlurText
+              as="span"
+              text="Nutrients"
+              immediate
+              delay={80}
+              stepDuration={0.32}
+              segmentClassName="gradient-word"
+            />
           </h1>
           <p className="mt-3 sm:mt-4 text-base leading-relaxed text-[var(--iu-muted)] sm:text-lg">
             Weekly peer-learning batches where members across every discipline take turns teaching

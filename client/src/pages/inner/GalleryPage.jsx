@@ -1,6 +1,8 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
+  Bookmark,
+  BookmarkCheck,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -10,6 +12,9 @@ import {
 } from 'lucide-react'
 import { GALLERY_FILTERS, GALLERY_ITEMS } from '@/data/innerPagesData'
 import { ORVELLE_EASE } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
+import { SwipeDeck } from '@/components/viora/SwipeDeck'
+import { useSavedExperiences } from '@/hooks/useSavedExperiences'
 import thumbnails from '@/data/galleryThumbnails.json'
 import './gallery.css'
 import { cn } from '@/lib/utils'
@@ -106,8 +111,26 @@ export function GalleryPage() {
   const reduce = useReducedMotion()
   const [filter, setFilter] = useState(GALLERY_FILTERS[0])
   const [activeId, setActiveId] = useState(null)
+  const [spotlightItem, setSpotlightItem] = useState(null)
+  const [deckToast, setDeckToast] = useState(null)
+  const deckRef = useRef(null)
+  const toastTimer = useRef(null)
+  const { savedIds, saveId } = useSavedExperiences()
   const opener = useRef(null)
   const dialog = useRef(null)
+
+  useEffect(() => () => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+  }, [])
+
+  const showDeckToast = (msg) => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    setDeckToast(msg)
+    toastTimer.current = window.setTimeout(() => {
+      setDeckToast(null)
+      toastTimer.current = null
+    }, 2000)
+  }
 
   // Keep the page inert through the exit animation. Switching media keeps
   // the same dialog and must not replace the original return target.
@@ -163,94 +186,189 @@ export function GalleryPage() {
   const imageCount = GALLERY_ITEMS.filter((i) => i.type === 'image').length
   const videoCount = GALLERY_ITEMS.filter((i) => i.type === 'video').length
 
+  const deckItems = useMemo(
+    () =>
+      filteredItems
+        .filter((item) => item.type === 'image')
+        .slice(0, 8)
+        .map((item) => ({
+          id: item.id,
+          name: item.title,
+          badge: item.tag,
+          meta: item.desc,
+          tags: [item.tag, 'Photo Archive'],
+          coverUrl: item.src,
+          srcSet: thumbnails[item.src],
+          fallbackGradient:
+            'radial-gradient(120% 90% at 22% 14%, rgba(34, 211, 238, 0.3) 0%, rgba(29, 78, 216, 0.55) 55%, rgba(8, 14, 33, 0.94) 100%)',
+        })),
+    [filteredItems]
+  )
+
+  const openFromDeck = (card) => {
+    if (!card) return
+    const target = filteredItems.find((i) => i.id === card.id)
+    if (target) {
+      opener.current = document.activeElement
+      setActiveId(target.id)
+    }
+  }
+
   return (
     <section
       id="view-gallery"
       className="min-h-[100svh] bg-[var(--iu-bg)] pb-20 pt-24 sm:pt-28"
     >
       <GalleryNetwork />
+
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Archive Header */}
+        {/* Archive Header + Interactive Spotlight SwipeDeck */}
         <motion.div
+          id="gallery-header"
           initial={reduce ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.5, ease: ORVELLE_EASE }}
-          className="space-y-4 border-b border-[var(--iu-border-subtle)] pb-10"
+          className="scroll-mt-24 grid items-center gap-8 border-b border-[var(--iu-border-subtle)] pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--iu-primary)]">
-              <Images size={13} aria-hidden />
-              Community Live Archive
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--iu-primary)]">
+                <Images size={13} aria-hidden />
+                Community Live Archive
+              </p>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--iu-muted)]">
+                {imageCount} authentic photos · {videoCount} video reels
+              </span>
+            </div>
+
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--iu-ink)] sm:text-5xl">
+              <BlurText as="span" text="The Live" immediate delay={45} stepDuration={0.3} />{' '}
+              <BlurText
+                as="span"
+                text="Experience Gallery"
+                immediate
+                delay={65}
+                stepDuration={0.32}
+                segmentClassName="gradient-word"
+              />
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--iu-muted)] sm:text-base">
+              Real-life glimpses of our masterclasses, mock presses, debate battles, and offline
+              networking chapters — sourced directly from InteractUp&apos;s official archive.
             </p>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--iu-muted)]">
-              {imageCount} authentic photos · {videoCount} video reels
-            </span>
-          </div>
 
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--iu-ink)] sm:text-5xl">
-            The Live <span className="gradient-word">Experience Gallery</span>
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-[var(--iu-muted)] sm:text-base">
-            Real-life glimpses of our masterclasses, mock presses, debate battles, and offline
-            networking chapters — sourced directly from InteractUp&apos;s official archive.
-          </p>
-
-          {/* All 5 verified filter tabs with smooth layoutId indicator */}
-          <div
-            role="tablist"
-            aria-label="Gallery categories"
-            className="flex flex-wrap gap-1.5 pt-3"
-          >
-            {GALLERY_FILTERS.map((label) => {
-              const active = filter === label
-              const count =
-                label === 'All Archive'
-                  ? GALLERY_ITEMS.length
-                  : GALLERY_ITEMS.filter((i) => i.tag === label).length
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setFilter(label)
-                    setActiveId(null)
-                  }}
-                  className={cn(
-                    'relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm',
-                    active
-                      ? 'text-[var(--iu-primary-fg)]'
-                      : 'border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)] text-[var(--iu-muted)] hover:text-[var(--iu-ink)]'
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="gallery-filter-pill"
-                      aria-hidden="true"
-                      transition={reduce ? { duration: 0 } : { duration: 0.24, ease: ORVELLE_EASE }}
-                      className="absolute inset-0 rounded-full bg-[var(--iu-primary)]"
-                    />
-                  )}
-                  <span className="relative z-10">{label}</span>
-                  <span
+            {/* All 5 verified filter tabs with smooth layoutId indicator */}
+            <div
+              role="tablist"
+              aria-label="Gallery categories"
+              className="flex flex-wrap gap-1.5 pt-3"
+            >
+              {GALLERY_FILTERS.map((label) => {
+                const active = filter === label
+                const count =
+                  label === 'All Archive'
+                    ? GALLERY_ITEMS.length
+                    : GALLERY_ITEMS.filter((i) => i.tag === label).length
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setFilter(label)
+                      setActiveId(null)
+                    }}
                     className={cn(
-                      'relative z-10 font-mono text-[10px]',
-                      active ? 'text-[var(--iu-primary-fg)]/80' : 'text-[var(--iu-muted)]'
+                      'relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm',
+                      active
+                        ? 'text-[var(--iu-primary-fg)]'
+                        : 'border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)] text-[var(--iu-muted)] hover:text-[var(--iu-ink)]'
                     )}
                   >
-                    {count}
-                  </span>
-                </button>
-              )
-            })}
+                    {active && (
+                      <motion.span
+                        layoutId="gallery-filter-pill"
+                        aria-hidden="true"
+                        transition={reduce ? { duration: 0 } : { duration: 0.24, ease: ORVELLE_EASE }}
+                        className="absolute inset-0 rounded-full bg-[var(--iu-primary)]"
+                      />
+                    )}
+                    <span className="relative z-10">{label}</span>
+                    <span
+                      className={cn(
+                        'relative z-10 font-mono text-[10px]',
+                        active ? 'text-[var(--iu-primary-fg)]/80' : 'text-[var(--iu-muted)]'
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
+
+          {/* Interactive Gallery Spotlight Deck (hidden when filtering to video-only reels) */}
+          {deckItems.length > 0 && (
+            <div className="flex flex-col items-center">
+              <SwipeDeck
+                ref={deckRef}
+                items={deckItems}
+                saveLabel="Save"
+                skipLabel="Next"
+                imageFit="contain"
+                onSave={(item) => {
+                  saveId(item.id)
+                  showDeckToast(`Saved · ${item.name}`)
+                }}
+                onSkip={(item) => showDeckToast(`Next highlight after ${item.badge}`)}
+                onTopChange={setSpotlightItem}
+                onCardClick={openFromDeck}
+                className="min-h-[380px]"
+                ariaLabel="Gallery photo spotlight deck. Drag right to save, left to skip, or press Enter to open in lightbox."
+              />
+
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => deckRef.current?.swipeLeft()}
+                  className="rounded-full border border-[var(--iu-border)] bg-[var(--iu-surface)] px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--iu-muted)] transition-colors hover:border-[var(--iu-primary)] hover:text-[var(--iu-ink)] cursor-pointer"
+                >
+                  Skip
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deckRef.current?.swipeRight()}
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--iu-primary)] px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--iu-primary-fg)] transition-opacity hover:opacity-95 cursor-pointer"
+                >
+                  {spotlightItem && savedIds.includes(spotlightItem.id) ? (
+                    <BookmarkCheck size={12} aria-hidden />
+                  ) : (
+                    <Bookmark size={12} aria-hidden />
+                  )}
+                  <span>{spotlightItem && savedIds.includes(spotlightItem.id) ? 'Saved' : 'Save'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openFromDeck(spotlightItem)}
+                  className="rounded-full border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--iu-ink)] transition-colors hover:border-[var(--iu-secondary)] cursor-pointer"
+                >
+                  Open
+                </button>
+              </div>
+              <p className="mt-2 h-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--iu-secondary-text)]" aria-live="polite">
+                {deckToast ?? `${savedIds.length} saved · Swipe or tap to inspect`}
+              </p>
+            </div>
+          )}
         </motion.div>
 
         {/* Responsive Media Grid */}
         <motion.div
+          id="gallery-grid"
           layout={!reduce}
-          className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="scroll-mt-24 mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {filteredItems.map((item) => (

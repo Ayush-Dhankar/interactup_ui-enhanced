@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react'
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'motion/react'
 import {
   Award,
@@ -45,6 +47,189 @@ const ICON_MAP = {
 
 const GROUPS = ['Explore', 'Practice', 'Community', 'Build']
 
+const PROXIMITY_RADIUS = 56
+const DASH_MAX_WIDTH = 44
+const DASH_BASE_LINK = 16
+const DASH_BASE_ACTIVE = 30
+const DASH_BASE_GROUP = 10
+const DASH_SPRING = { stiffness: 320, damping: 30, mass: 0.65 }
+
+function ProximityGroupHeading({ label, mouseY, reduce }) {
+  const ref = useRef(null)
+  const distance = useTransform(mouseY, (y) => {
+    if (!Number.isFinite(y)) return PROXIMITY_RADIUS * 2
+    const rect = ref.current?.getBoundingClientRect()
+    if (!rect) return PROXIMITY_RADIUS * 2
+    return y - (rect.top + rect.height / 2)
+  })
+  const targetScaleX = useTransform(
+    distance,
+    [-PROXIMITY_RADIUS, 0, PROXIMITY_RADIUS],
+    [DASH_BASE_GROUP / DASH_MAX_WIDTH, 28 / DASH_MAX_WIDTH, DASH_BASE_GROUP / DASH_MAX_WIDTH],
+    { clamp: true }
+  )
+  const scaleX = useSpring(
+    targetScaleX,
+    reduce ? { stiffness: 900, damping: 90, mass: 0.2 } : DASH_SPRING
+  )
+
+  return (
+    <div ref={ref} className="mb-1.5 flex items-center gap-3 px-2 py-1">
+      <span
+        aria-hidden="true"
+        className="relative flex h-[2px] w-[44px] shrink-0 items-center"
+      >
+        <motion.span
+          className="block h-[1px] rounded-full"
+          style={{
+            width: DASH_MAX_WIDTH,
+            scaleX: reduce ? DASH_BASE_GROUP / DASH_MAX_WIDTH : scaleX,
+            transformOrigin: 'left center',
+            backgroundColor: 'var(--iu-muted)',
+            opacity: 0.38,
+          }}
+        />
+      </span>
+      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--iu-muted)]">
+        {label}
+      </p>
+    </div>
+  )
+}
+
+function ProximityMenuItem({
+  item,
+  Icon,
+  isActive,
+  index,
+  mouseY,
+  reduce,
+  onSelect,
+}) {
+  const rowRef = useRef(null)
+  const baseWidth = isActive ? DASH_BASE_ACTIVE : DASH_BASE_LINK
+  const maxWidth = isActive ? 44 : 40
+
+  const distance = useTransform(mouseY, (y) => {
+    if (!Number.isFinite(y)) return PROXIMITY_RADIUS * 2
+    const rect = rowRef.current?.getBoundingClientRect()
+    if (!rect) return PROXIMITY_RADIUS * 2
+    return y - (rect.top + rect.height / 2)
+  })
+
+  const targetScaleX = useTransform(
+    distance,
+    [-PROXIMITY_RADIUS, 0, PROXIMITY_RADIUS],
+    [baseWidth / DASH_MAX_WIDTH, maxWidth / DASH_MAX_WIDTH, baseWidth / DASH_MAX_WIDTH],
+    { clamp: true }
+  )
+  const scaleX = useSpring(
+    targetScaleX,
+    reduce ? { stiffness: 900, damping: 90, mass: 0.2 } : DASH_SPRING
+  )
+
+  const targetShiftX = useTransform(
+    distance,
+    [-PROXIMITY_RADIUS, 0, PROXIMITY_RADIUS],
+    [0, 6, 0],
+    { clamp: true }
+  )
+  const shiftX = useSpring(
+    targetShiftX,
+    reduce ? { stiffness: 900, damping: 90, mass: 0.2 } : DASH_SPRING
+  )
+
+  const targetOpacity = useTransform(
+    distance,
+    [-PROXIMITY_RADIUS, 0, PROXIMITY_RADIUS],
+    [isActive ? 1 : 0.46, 1, isActive ? 1 : 0.46],
+    { clamp: true }
+  )
+  const dashOpacity = useSpring(
+    targetOpacity,
+    reduce ? { stiffness: 900, damping: 90, mass: 0.2 } : DASH_SPRING
+  )
+
+  return (
+    <motion.li
+      ref={rowRef}
+      initial={reduce ? false : { opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { duration: 0.24, delay: 0.03 + index * 0.018, ease: [0.16, 1, 0.3, 1] }
+      }
+    >
+      <a
+        id={item.id === 'impact' ? 'sidebar-nav-impact' : undefined}
+        data-view={item.id}
+        href={item.href}
+        aria-current={isActive && item.id !== 'impact' ? 'page' : undefined}
+        onClick={(e) => onSelect(e, item)}
+        className={cn(
+          'group relative flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium transition-colors',
+          isActive
+            ? 'font-semibold text-[var(--iu-primary)]'
+            : 'text-[var(--iu-ink)]/78 hover:text-[var(--iu-ink)]'
+        )}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="drawer-active-bg"
+            data-nav-bg
+            aria-hidden="true"
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+            }
+            className="absolute inset-0 rounded-xl"
+          />
+        )}
+
+        {/* Proximity-reactive dash indicator */}
+        <span
+          aria-hidden="true"
+          className="relative z-10 flex h-3 w-[44px] shrink-0 items-center"
+        >
+          <motion.span
+            data-nav-dash
+            className="block rounded-full transition-colors duration-150"
+            style={{
+              width: DASH_MAX_WIDTH,
+              height: isActive ? 2.5 : 1.75,
+              scaleX: reduce ? baseWidth / DASH_MAX_WIDTH : scaleX,
+              opacity: reduce ? (isActive ? 1 : 0.48) : dashOpacity,
+              transformOrigin: 'left center',
+              backgroundColor: isActive ? 'var(--iu-primary)' : 'var(--iu-ink)',
+              boxShadow: isActive ? '0 0 10px var(--iu-spot)' : 'none',
+            }}
+          />
+        </span>
+
+        {/* Label + Icon gently shift right with proximity */}
+        <motion.span
+          className="relative z-10 flex min-w-0 flex-1 items-center gap-2.5"
+          style={reduce ? undefined : { x: shiftX }}
+        >
+          <Icon
+            size={16}
+            aria-hidden
+            className={cn(
+              'shrink-0 transition-colors',
+              isActive
+                ? 'text-[var(--iu-primary)]'
+                : 'text-[var(--iu-muted)] group-hover:text-[var(--iu-primary)]'
+            )}
+          />
+          <span className="truncate">{item.label}</span>
+        </motion.span>
+      </a>
+    </motion.li>
+  )
+}
+
 function Wordmark() {
   return (
     <span className="inline-flex items-baseline gap-0.5 font-display text-xl font-extrabold tracking-tight text-[var(--iu-ink)]">
@@ -78,7 +263,14 @@ export function Sidebar({
 
   const openerRef = useRef(null)
   const drawerRef = useRef(null)
+  const menuMouseY = useMotionValue(Infinity)
   const current = SIDEBAR_NAV_ITEMS.find(item => item.id === activeView)
+
+  useEffect(() => {
+    if (!drawerOpen) {
+      menuMouseY.set(Infinity)
+    }
+  }, [drawerOpen, menuMouseY])
 
   useEffect(() => {
     if (!drawerOpen) return undefined
@@ -276,104 +468,52 @@ export function Sidebar({
                 </button>
               </div>
 
-              {/* Grouped 11 verified links */}
+              {/* Grouped 11 verified links with ProximitySidebar dash rail */}
               <nav
                 aria-label="Full InteractUp menu"
                 data-lenis-prevent
-                className="flex-1 overflow-y-auto px-4 py-5"
+                onPointerMove={(e) => {
+                  if (!reduce) menuMouseY.set(e.clientY)
+                }}
+                onPointerLeave={() => {
+                  menuMouseY.set(Infinity)
+                }}
+                className="flex-1 overflow-y-auto px-3 py-5"
               >
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {GROUPS.map((group) => {
                     const items = SIDEBAR_NAV_ITEMS.filter((item) => item.group === group)
                     return (
                       <div key={group}>
-                        <p className="mb-2 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--iu-muted)]">
-                          {group}
-                        </p>
-                        <ul className="space-y-1">
+                        <ProximityGroupHeading
+                          label={group}
+                          mouseY={menuMouseY}
+                          reduce={reduce}
+                        />
+                        <ul className="space-y-0.5">
                           {items.map((item, idx) => {
                             const Icon = ICON_MAP[item.icon] || Home
                             const isActive = activeView === item.id
                             return (
-                              <motion.li
+                              <ProximityMenuItem
                                 key={item.id}
-                                initial={reduce ? false : { opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={
-                                  reduce
-                                    ? { duration: 0 }
-                                    : { duration: 0.24, delay: 0.035 + idx * 0.018, ease: [0.16, 1, 0.3, 1] }
-                                }
-                              >
-                                <a
-                                  id={item.id === 'impact' ? 'sidebar-nav-impact' : undefined}
-                                  data-view={item.id}
-                                  href={item.href}
-                                  aria-current={isActive && item.id !== 'impact' ? 'page' : undefined}
-                                  onClick={(e) => {
-                                    e.preventDefault()
-                                    onSetDrawerOpen(false)
-                                    if (item.id === 'impact') {
-                                      drawerReturnId.current = e.currentTarget.id
-                                      onOpenImpactModal()
-                                    } else {
-                                      onSelectView(item.id)
-                                    }
-                                  }}
-                                  className={cn(
-                                    'group relative flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                                    isActive
-                                      ? 'font-semibold text-[var(--iu-primary)]'
-                                      : 'text-[var(--iu-ink)]/80 hover:bg-[var(--iu-surface)] hover:text-[var(--iu-ink)]'
-                                  )}
-                                >
-                                  {isActive && (
-                                    <>
-                                      <motion.span
-                                        layoutId="drawer-active-bg"
-                                        aria-hidden="true"
-                                        transition={
-                                          reduce
-                                            ? { duration: 0 }
-                                            : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
-                                        }
-                                        className="absolute inset-0 rounded-xl bg-[var(--iu-primary-soft)]"
-                                      />
-                                      <motion.span
-                                        layoutId="drawer-active-rail"
-                                        aria-hidden="true"
-                                        transition={
-                                          reduce
-                                            ? { duration: 0 }
-                                            : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
-                                        }
-                                        className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[var(--iu-primary)]"
-                                      />
-                                    </>
-                                  )}
-
-                                  <span className="relative z-10 flex min-w-0 items-center gap-3 transition-transform duration-200 group-hover:translate-x-0.5">
-                                    <Icon
-                                      size={17}
-                                      aria-hidden
-                                      className={cn(
-                                        'shrink-0 transition-colors',
-                                        isActive
-                                          ? 'text-[var(--iu-primary)]'
-                                          : 'text-[var(--iu-muted)] group-hover:text-[var(--iu-ink)]'
-                                      )}
-                                    />
-                                    <span className="truncate">{item.label}</span>
-                                  </span>
-
-                                  {isActive && (
-                                    <span
-                                      aria-hidden
-                                      className="relative z-10 h-2 w-2 shrink-0 rounded-full bg-[var(--iu-primary)]"
-                                    />
-                                  )}
-                                </a>
-                              </motion.li>
+                                item={item}
+                                Icon={Icon}
+                                isActive={isActive}
+                                index={idx}
+                                mouseY={menuMouseY}
+                                reduce={reduce}
+                                onSelect={(e, selected) => {
+                                  e.preventDefault()
+                                  onSetDrawerOpen(false)
+                                  if (selected.id === 'impact') {
+                                    drawerReturnId.current = e.currentTarget.id
+                                    onOpenImpactModal()
+                                  } else {
+                                    onSelectView(selected.id)
+                                  }
+                                }}
+                              />
                             )
                           })}
                         </ul>

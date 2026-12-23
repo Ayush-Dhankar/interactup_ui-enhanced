@@ -3,6 +3,7 @@ import { ArrowUpRight, Megaphone, Radio } from 'lucide-react'
 import { ANNOUNCEMENTS_VERIFIED } from '@/data/innerPagesData'
 import { EXTERNAL_LINKS } from '@/data/mockPublicData'
 import { ORVELLE_EASE, Reveal } from '@/components/ui/Reveal'
+import { BlurText } from '@/components/viora/BlurText'
 
 const TAG_STYLE = {
   primary: 'bg-[var(--iu-primary-soft)] text-[var(--iu-primary)]',
@@ -33,7 +34,15 @@ export function AnnouncementsPage() {
               Live Hub Console
             </p>
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--iu-ink)] sm:text-5xl">
-              Announcements &amp; <span className="gradient-word">Newsletters</span>
+              <BlurText as="span" text="Announcements &" immediate delay={50} stepDuration={0.3} />{' '}
+              <BlurText
+                as="span"
+                text="Newsletters"
+                immediate
+                delay={75}
+                stepDuration={0.32}
+                segmentClassName="gradient-word"
+              />
             </h1>
             <p className="max-w-xl text-sm text-[var(--iu-muted)] sm:text-base">
               Stay updated with live community milestones, debate schedules, and open workshop

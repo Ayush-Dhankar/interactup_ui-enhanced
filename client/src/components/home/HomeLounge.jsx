@@ -161,7 +161,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       {/* 2. Manifesto Band — SVG Arc Stroke-Draw Reveal + Full Quote */}
       <section
         id="home-manifesto"
-        className="scroll-mt-16 relative overflow-x-clip border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg-deep)] py-16 sm:py-24"
+        className="scroll-mt-16 relative overflow-x-clip border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg-deep)]/45 py-16 sm:py-24"
       >
         <svg
           aria-hidden="true"
@@ -190,7 +190,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
           />
         </svg>
 
-        <Reveal className="mx-auto max-w-5xl px-5 text-center sm:px-8">
+        <Reveal className="relative z-20 mx-auto max-w-5xl px-5 text-center sm:px-8">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--iu-primary)]">
             Don&apos;t Just Watch.{' '}
             <BlurText
@@ -338,7 +338,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       {/* 3. Our Work Promise — Development & Happiness */}
       <section
         id="home-work-promise"
-        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] pb-20 pt-10"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-transparent pb-20 pt-10"
       >
         <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -466,7 +466,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/10 to-transparent"
                     />
-                    <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                    <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
                       <SelectedTrackIcon size={12} aria-hidden />
                       {selectedTrack.status}
                     </span>
@@ -564,7 +564,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       {/* 5. Everything Under One Roof — All 13 verified initiatives */}
       <section
         id="home-initiatives-section"
-        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] py-20"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-transparent py-20"
       >
         <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -857,7 +857,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"
                   />
-                  <span className="absolute bottom-3.5 left-4 rounded-full border border-white/20 bg-slate-950/60 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                  <span className="absolute bottom-3.5 left-4 rounded-full border border-white/20 bg-black/65 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
                     45+ Partner Campuses
                   </span>
                 </div>
@@ -927,7 +927,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       {/* 7. Public Speaking Guide & FAQ */}
       <section
         id="home-public-speaking-faq"
-        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] pb-20 pt-10"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-transparent pb-20 pt-10"
       >
         <Reveal className="mx-auto max-w-4xl px-5 sm:px-8">
           <SectionHeading
@@ -990,7 +990,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
       <div aria-hidden className="section-bridge-to-deep h-10 w-full opacity-55" />
 
       {/* 8. Centralized Application Portal (#portal) */}
-      <section id="portal" className="scroll-mt-20 bg-[var(--iu-surface)]/55 pb-20 pt-10">
+      <section id="portal" className="scroll-mt-20 bg-transparent pb-20 pt-10">
         <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
           <div
             onPointerMove={handleCardPointer}

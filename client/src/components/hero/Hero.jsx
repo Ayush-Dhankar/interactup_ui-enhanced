@@ -8,6 +8,7 @@ import { HeroAtmosphere } from './HeroAtmosphere'
 import { HeroGlobeFallback } from './HeroGlobeFallback'
 import { WebGLBoundary } from './WebGLBoundary'
 import { BlurText } from '@/components/viora/BlurText'
+import { getIntroPhase, shouldPlayIntro, subscribeIntroPhase } from '@/lib/introController'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -40,6 +41,10 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
   const sectionRef = useRef(null)
   const pointerRef = useRef({ x: 0, y: 0 })
   const scrollProgressRef = useRef(0)
+  const introArcRef = useRef(1)
+  const introPinRef = useRef(1)
+  const introRotRef = useRef(0)
+  const introActiveRef = useRef(shouldPlayIntro())
   const spotRef = useRef(null)
   const watermarkRef = useRef(null)
   const copyRef = useRef(null)
@@ -48,6 +53,7 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
   const cardBoothRef = useRef(null)
   const cardGlobalRef = useRef(null)
   const cardProjectsRef = useRef(null)
+  const cardStageRef = useRef(null)
 
   const [hoveredHubId, setHoveredHubId] = useState(null)
   const [headlineGlowOn, setHeadlineGlowOn] = useState(false)
@@ -142,10 +148,162 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
     }
   }, [isDesktop, prefersReducedMotion])
 
+  // Seamless 4.5s cinematic globe-to-hero intro choreography (single globe, zero duplicates)
+  useEffect(() => {
+    if (!introActiveRef.current) {
+      delete document.body.dataset.introStage
+      return undefined
+    }
+
+    const stage = globeStageRef.current
+    const copy = copyRef.current
+    const cards = [
+      cardBoothRef.current,
+      cardGlobalRef.current,
+      cardProjectsRef.current,
+      cardStageRef.current,
+    ].filter(Boolean)
+
+    // Initialize globe dead-center fullscreen using GPU transform only
+    const computeCenterDelta = () => {
+      if (!stage) return { dx: 0, dy: 0, s: 1 }
+      const rect = stage.getBoundingClientRect()
+      const dx = window.innerWidth / 2 - (rect.left + rect.width / 2)
+      const dy = window.innerHeight / 2 - (rect.top + rect.height / 2)
+      const desktop = window.innerWidth >= 1024
+      const s = desktop
+        ? Math.min(1.42, (window.innerHeight * 0.78) / Math.max(rect.height, 1))
+        : 1.06
+      return { dx, dy, s }
+    }
+
+    introArcRef.current = 0
+    introPinRef.current = 0
+    introRotRef.current = -1.25
+
+    const { dx, dy, s } = computeCenterDelta()
+    if (stage) {
+      gsap.set(stage, {
+        x: dx,
+        y: dy,
+        scale: s * 0.48,
+        rotation: -12,
+        opacity: 0,
+        transformOrigin: 'center center',
+      })
+      stage.style.zIndex = '45'
+    }
+    if (copy) gsap.set(copy, { opacity: 0, y: 20 })
+    cards.forEach((c) => gsap.set(c, { opacity: 0, y: 18 }))
+
+    const activeTweens = []
+    const track = (tw) => {
+      if (tw) activeTweens.push(tw)
+      return tw
+    }
+
+    const settleAll = () => {
+      activeTweens.forEach((tw) => tw.kill())
+      activeTweens.length = 0
+      introArcRef.current = 1
+      introPinRef.current = 1
+      introRotRef.current = 0
+      introActiveRef.current = false
+      delete document.body.dataset.introStage
+      if (stage) {
+        gsap.set(stage, { clearProps: 'transform,opacity,zIndex' })
+      }
+      if (copy) gsap.set(copy, { clearProps: 'transform,opacity' })
+      cards.forEach((c) => gsap.set(c, { clearProps: 'transform,opacity' }))
+    }
+
+    const applyPhase = (phase) => {
+      document.body.dataset.introStage = phase
+
+      if (phase === 'globe') {
+        const target = computeCenterDelta()
+        if (stage) {
+          track(
+            gsap.to(stage, {
+              x: target.dx,
+              y: target.dy,
+              scale: target.s,
+              rotation: 0,
+              opacity: 1,
+              duration: 0.92,
+              ease: 'back.out(1.22)',
+            })
+          )
+        }
+        track(
+          gsap.to(introRotRef, {
+            current: -0.32,
+            duration: 1.0,
+            ease: 'power2.out',
+          })
+        )
+      } else if (phase === 'arcs') {
+        track(gsap.to(introPinRef, { current: 1, duration: 1.0, ease: 'power2.out' }))
+        track(gsap.to(introArcRef, { current: 1, duration: 1.35, ease: 'power2.inOut' }))
+        track(gsap.to(introRotRef, { current: 0, duration: 1.45, ease: 'power3.inOut' }))
+      } else if (phase === 'handoff') {
+        if (stage) {
+          track(
+            gsap.to(stage, {
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotation: 0,
+              duration: 0.98,
+              ease: 'power4.inOut',
+              onComplete: () => {
+                if (stage) stage.style.zIndex = ''
+              },
+            })
+          )
+        }
+        if (copy) {
+          track(
+            gsap.to(copy, {
+              opacity: 1,
+              y: 0,
+              duration: 0.82,
+              delay: 0.22,
+              ease: 'power3.out',
+            })
+          )
+        }
+        cards.forEach((c, idx) => {
+          track(
+            gsap.to(c, {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              delay: 0.36 + idx * 0.09,
+              ease: 'power3.out',
+            })
+          )
+        })
+      } else if (phase === 'done' || phase === 'skip') {
+        settleAll()
+      }
+    }
+
+    const unsub = subscribeIntroPhase(applyPhase)
+    // Catch up immediately if a phase fired while Hero was mounting.
+    const current = getIntroPhase()
+    if (current !== 'idle') applyPhase(current)
+
+    return () => {
+      unsub()
+      settleAll()
+    }
+  }, [])
+
   // GSAP staggered entrance + ScrollTrigger network expansion scrub
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && !introActiveRef.current) {
         gsap.fromTo(
           '[data-hero-reveal]',
           { y: 26, opacity: 0 },
@@ -160,31 +318,44 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
         )
       }
 
+      // Continuous Porsche/Can-style scroll choreography: Earth banks, glides down & left,
+      // scales up dynamically into the Manifesto transition, then softens out cleanly.
       ScrollTrigger.create({
         trigger: sectionRef.current,
         start: 'top top',
-        end: 'bottom top',
-        scrub: true,
+        end: '+=105%',
+        scrub: 0.5,
         onUpdate: (self) => {
           const p = self.progress
           scrollProgressRef.current = p
-          if (prefersReducedMotion) return
+          if (prefersReducedMotion || introActiveRef.current) return
           if (watermarkRef.current) {
-            watermarkRef.current.style.transform = `translateX(${-p * 14}%)`
+            watermarkRef.current.style.transform = `translateX(${-p * 18}%)`
           }
           if (copyRef.current) {
-            copyRef.current.style.transform = `translateY(${-p * 26}px)`
+            copyRef.current.style.transform = `translateY(${-p * 42}px)`
           }
           if (globeStageRef.current) {
-            globeStageRef.current.style.transform = `translateY(${-p * 18}px)`
-            globeStageRef.current.style.opacity = String(Math.max(0.55, 1 - p * 0.42).toFixed(3))
+            if (isDesktop) {
+              const tx = -p * 26
+              const ty = p * 46
+              const sc = 1 + Math.sin(Math.min(1, p * 1.15) * Math.PI) * 0.14 - Math.max(0, p - 0.65) * 0.25
+              const op = p < 0.55 ? 1 : Math.max(0.18, 1 - (p - 0.55) * 1.85)
+              globeStageRef.current.style.transform = `translate3d(${tx}%, ${ty}%, 0) scale(${sc.toFixed(3)})`
+              globeStageRef.current.style.opacity = op.toFixed(3)
+              globeStageRef.current.style.pointerEvents = p > 0.32 ? 'none' : ''
+            } else {
+              globeStageRef.current.style.transform = `translate3d(0, ${p * 18}px, 0) scale(${(1 - p * 0.12).toFixed(3)})`
+              globeStageRef.current.style.opacity = String(Math.max(0.45, 1 - p * 0.55).toFixed(3))
+              globeStageRef.current.style.pointerEvents = p > 0.35 ? 'none' : ''
+            }
           }
         },
       })
     }, sectionRef)
 
     return () => ctx.revert()
-  }, [prefersReducedMotion])
+  }, [isDesktop, prefersReducedMotion])
 
   const handleHeadlineMove = (e) => {
     if (prefersReducedMotion || e.pointerType === 'touch') return
@@ -213,36 +384,34 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
       id="home"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden pt-20"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip pt-20"
     >
-      {/* Layer 0: Real-time WebGL GLSL silk caustic fluid atmosphere */}
-      <HeroAtmosphere theme={theme} pointerRef={pointerRef} />
+      {/* Clipped background layers so Earth itself can glide cleanly into Manifesto on scroll */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Layer 0: Real-time WebGL GLSL silk caustic fluid atmosphere */}
+        <HeroAtmosphere theme={theme} pointerRef={pointerRef} />
 
-      {/* Layer 1: Cursor spotlight */}
-      <div
-        ref={spotRef}
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(480px circle at var(--mx, 62%) var(--my, 42%), var(--iu-spot), transparent 65%)',
-        }}
-      />
+        {/* Layer 1: Cursor spotlight */}
+        <div
+          ref={spotRef}
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(480px circle at var(--mx, 62%) var(--my, 42%), var(--iu-spot), transparent 65%)',
+          }}
+        />
 
-      {/* Layer 2: Perspective architectural horizon grid */}
-      <div
-        aria-hidden
-        className="horizon-grid pointer-events-none absolute inset-x-0 bottom-0 h-[42%] opacity-50"
-      />
+        {/* Layer 2: Perspective architectural horizon grid */}
+        <div className="horizon-grid absolute inset-x-0 bottom-0 h-[42%] opacity-50" />
 
-      {/* Layer 3: Monumental outlined background watermark (parallax on scroll) */}
-      <div
-        ref={watermarkRef}
-        aria-hidden
-        className="watermark absolute inset-x-0 top-[24%] whitespace-nowrap text-center font-display font-extrabold leading-none"
-        style={{ fontSize: 'clamp(6rem, 19vw, 18rem)' }}
-      >
-        CONNECT
+        {/* Layer 3: Monumental outlined background watermark (parallax on scroll) */}
+        <div
+          ref={watermarkRef}
+          className="watermark absolute inset-x-0 top-[24%] whitespace-nowrap text-center font-display font-extrabold leading-none"
+          style={{ fontSize: 'clamp(6rem, 19vw, 18rem)' }}
+        >
+          CONNECT
+        </div>
       </div>
 
       {/* Main Spatial Hero Stage */}
@@ -406,7 +575,6 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
         <div
           id="hologram-text-overlay"
           ref={globeStageRef}
-          data-hero-reveal
           className="relative flex min-h-[380px] items-center justify-center sm:min-h-[460px] lg:col-span-6 lg:min-h-[min(49vw,660px)]"
         >
           <div className="relative h-[380px] w-full max-w-[580px] sm:h-[460px] lg:h-[min(49vw,660px)] lg:max-w-none lg:w-[112%] lg:shrink-0">
@@ -420,6 +588,9 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
                     onSelectHub={handleSelectHub}
                     scrollProgressRef={scrollProgressRef}
                     pointerRef={pointerRef}
+                    introArcRef={introArcRef}
+                    introPinRef={introPinRef}
+                    introRotRef={introRotRef}
                     isVisible={inView && tabVisible}
                     onContextLost={() => setWebglFailed(true)}
                   />
@@ -512,6 +683,7 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
 
           {/* Floating Magnetic Card 4: Authentic Weekly Live Stage Photo */}
           <button
+            ref={cardStageRef}
             type="button"
             onClick={() => onNavigateView('booth')}
             className="group glass-panel absolute bottom-2 left-0 hidden w-[204px] overflow-hidden rounded-2xl p-1.5 text-left transition-transform duration-300 hover:-translate-y-1 cursor-pointer sm:block lg:-left-2 lg:bottom-6"
@@ -528,7 +700,7 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"
               />
-              <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-slate-950/65 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+              <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                 Live Stage
               </span>

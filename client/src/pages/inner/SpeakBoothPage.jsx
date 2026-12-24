@@ -56,8 +56,8 @@ function WaveformCanvas({ analyserRef, active }) {
       ctx.clearRect(0, 0, w, h)
 
       const isDark = document.documentElement.dataset.theme === 'dark'
-      const primary = isDark ? '#60A5FA' : '#1D4ED8'
-      const secondary = isDark ? '#22D3EE' : '#0891B2'
+      const primary = isDark ? '#F4F4F5' : '#1D4ED8'
+      const secondary = isDark ? '#A1A1AA' : '#0891B2'
 
       // A short history of peak amplitude travels outward from the microphone.
       if (analyser && !reduce && now - lastSample >= 40) {
@@ -72,7 +72,7 @@ function WaveformCanvas({ analyserRef, active }) {
       const grad = ctx.createLinearGradient(0, 0, w, 0)
       grad.addColorStop(0, primary)
       grad.addColorStop(0.5, secondary)
-      grad.addColorStop(1, isDark ? '#A78BFA' : '#6D28D9')
+      grad.addColorStop(1, isDark ? '#71717A' : '#6D28D9')
 
       const spacing = (w / 2 - 34) / history.length
       const width = spacing * .62
@@ -318,7 +318,7 @@ export function SpeakBoothPage() {
   return (
     <section
       id="view-booth" data-phase={phase}
-      className="min-h-[100svh] bg-[var(--iu-bg)] pb-20 pt-24 sm:pt-28"
+      className="min-h-[100svh] bg-transparent pb-20 pt-24 sm:pt-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Compact Studio Header */}

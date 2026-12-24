@@ -7,7 +7,7 @@
 }
 .iu-nav-bar {
   background-color: color-mix(in srgb, var(--iu-header-bg) 58%, var(--iu-bg));
-  box-shadow: inset 0 -1px 0 #ffffff0d, 0 6px 22px #0314380a;
+  box-shadow: inset 0 -1px 0 #ffffff0d, 0 6px 22px #0000001a;
 }
 .iu-nav-current {
   display: none;
@@ -34,7 +34,7 @@
 #main-sidebar {
   background-image: radial-gradient(ellipse at top left, var(--nav-glow), transparent 46%);
   background-color: color-mix(in srgb, var(--iu-surface) 65%, var(--iu-glass-strong));
-  box-shadow: 12px 0 52px #020d2c30;
+  box-shadow: 12px 0 52px #00000055;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
 #main-sidebar nav { overscroll-behavior: contain; scrollbar-width: thin }

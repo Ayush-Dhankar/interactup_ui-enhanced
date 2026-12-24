@@ -33,7 +33,7 @@ export function ImpactModal({ open, onClose, onExitComplete }) {
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.22 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
             aria-hidden
           />
 

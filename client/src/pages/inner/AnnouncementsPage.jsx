@@ -18,7 +18,7 @@ export function AnnouncementsPage() {
   return (
     <section
       id="view-announcements"
-      className="min-h-[100svh] bg-[var(--iu-bg)] pb-20 pt-24 sm:pt-28"
+      className="min-h-[100svh] bg-transparent pb-20 pt-24 sm:pt-28"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         {/* Dispatch Masthead */}

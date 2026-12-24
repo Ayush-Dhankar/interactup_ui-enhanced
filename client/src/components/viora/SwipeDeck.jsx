@@ -626,7 +626,7 @@ export const SwipeDeck = forwardRef(function SwipeDeck(
           text-transform: uppercase;
           padding: 4px 9px;
           border-radius: 999px;
-          background: rgba(5, 8, 20, 0.72);
+          background: rgba(9, 9, 11, 0.78);
           color: #FFFFFF;
           backdrop-filter: blur(8px);
         }

@@ -6,7 +6,7 @@ export function PhasePreview({ item, onBackHome }) {
   return (
     <section
       id={`view-${item.id}`}
-      className="flex min-h-[82svh] w-full items-center bg-[var(--iu-bg)] px-5 pb-20 pt-28 sm:px-8"
+      className="flex min-h-[82svh] w-full items-center bg-transparent px-5 pb-20 pt-28 sm:px-8"
     >
       <div className="mx-auto grid w-full max-w-5xl items-center gap-10 rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)]/70 p-8 shadow-[var(--iu-card-shadow)] sm:p-12 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="space-y-5">

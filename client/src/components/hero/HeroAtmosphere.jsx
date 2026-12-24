@@ -50,41 +50,23 @@ void main() {
   lightCol = mix(lightCol, lViolet, smoothstep(0.48, 0.90, q.y) * 0.45);
   lightCol = mix(lBase, lightCol, 0.35 + focus * 0.65);
 
-  // Dark mode: deep midnight navy with restrained sapphire, cyan & violet aurora
-  vec3 dBase = vec3(0.02, 0.032, 0.078);
-  vec3 dBlue = vec3(0.09, 0.22, 0.56);
-  vec3 dCyan = vec3(0.05, 0.36, 0.52);
-  vec3 dViolet = vec3(0.25, 0.14, 0.50);
-  vec3 darkCol = mix(dBase, dBlue, smoothstep(0.32, 0.82, f) * 0.72);
-  darkCol = mix(darkCol, dCyan, smoothstep(0.45, 0.88, q.x) * 0.42);
-  darkCol = mix(darkCol, dViolet, smoothstep(0.46, 0.90, q.y) * 0.50);
-  darkCol = mix(dBase, darkCol, 0.28 + focus * 0.72);
+  // Dark mode: deep obsidian black with rich smoked-graphite & brushed-silver silk texture (zero navy, zero rings)
+  vec3 dBase = vec3(0.039, 0.039, 0.045);
+  vec3 dBlue = vec3(0.145, 0.145, 0.16);
+  vec3 dCyan = vec3(0.21, 0.21, 0.23);
+  vec3 dViolet = vec3(0.105, 0.105, 0.118);
+  vec3 darkCol = mix(dBase, dBlue, smoothstep(0.28, 0.80, f) * 0.78);
+  darkCol = mix(darkCol, dCyan, smoothstep(0.42, 0.86, q.x) * 0.48);
+  darkCol = mix(darkCol, dViolet, smoothstep(0.44, 0.90, q.y) * 0.52);
+  darkCol = mix(dBase, darkCol, 0.38 + focus * 0.62);
 
-  // Orbital tracks centered on the globe, with slow moving signals.
-  float aspect = u_res.x / u_res.y;
-  vec2 center = aspect < 0.9 ? vec2(.5,.24) : vec2(.73,.49);
-  vec2 offset = (uv-center)*vec2(aspect,1.);
-  float radius = length(offset);
-  float glow = exp(-18.*abs(radius-.31));
-  vec3 sky = mix(lightCol,darkCol,u_dark);
-  sky += glow * mix(vec3(.10,.13,.15),vec3(.04,.24,.46),u_dark);
-  for(int i=0;i<3;i++){
-    float k = float(i);
-    float tilt = -.54 + k*.46;
-    vec2 orbit = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*offset;
-    orbit.y *= 1.75;
-    float track = .55 + .07*k;
-    float a = t*(.42+k*.1)+2.3*k;
-    float pulse = length(orbit-track*vec2(cos(a),sin(a)));
-    float line = 1.-smoothstep(.0001,.0016,abs(length(orbit)-track));
-    vec3 ink = mix(vec3(-.27,-.16,.02),vec3(.32,.65,1.),u_dark);
-    sky += ink*(.32*line+exp(-112.*pulse)*2.)*focus;
-  }
-  vec2 cell = uv*u_res/38. + u_mouse*.13;
+  // Subtle ambient star dust drifting cleanly without any rings around the globe
+  vec3 sky = mix(lightCol, darkCol, u_dark);
+  vec2 cell = uv * u_res / 44. + u_mouse * .11;
   float seed = hash(floor(cell));
-  vec2 star = fract(cell)-.2-.6*vec2(seed,hash(floor(cell)+3.));
-  float dust = (1.-smoothstep(.003,.039,length(star)))*step(.52,seed);
-  sky += dust*(.58+.32*sin(t*5.+seed*20.))*mix(vec3(-.55,-.32,.05),vec3(.72,.87,1.),u_dark)*focus;
+  vec2 star = fract(cell) - .2 - .6 * vec2(seed, hash(floor(cell) + 3.));
+  float dust = (1. - smoothstep(.003, .036, length(star))) * step(.66, seed);
+  sky += dust * (.45 + .28 * sin(t * 4. + seed * 18.)) * mix(vec3(-.38, -.22, .04), vec3(.58, .58, .62), u_dark) * focus;
   gl_FragColor = vec4(sky, 1.0);
 }
 `
@@ -179,7 +161,8 @@ export function HeroAtmosphere({ theme, pointerRef }) {
       if (!inView || document.hidden) return
       const reduce = motion.matches
       const target = themeRef.current === 'dark' ? 1 : 0
-      darkAmt += (target - darkAmt) * (reduce ? 1 : 0.08)
+      const snap = reduce || document.documentElement.classList.contains('iu-theme-transitioning')
+      darkAmt += (target - darkAmt) * (snap ? 1 : 0.08)
       gl.uniform1f(uTime, reduce ? 0 : (now - t0) / 1000)
       gl.uniform1f(uDark, darkAmt)
       gl.uniform2f(uMouse, pointerRef?.current?.x ?? 0, pointerRef?.current?.y ?? 0)
@@ -226,7 +209,7 @@ export function HeroAtmosphere({ theme, pointerRef }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-35 transition-opacity duration-500"
     />
   )
 }

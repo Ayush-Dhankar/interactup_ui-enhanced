@@ -5,67 +5,359 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, var(--iu-bg) 20%, var(--iu-bg-deep));
-  animation: iu-reveal 1.34s ease-in-out both;
+  background: var(--iu-bg);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.iu-opening svg {
-  width: min(73vw, 490px, 140vh);
-  overflow: visible;
-  animation: iu-lift 1.34s ease-in-out both;
+
+.iu-opening-exit {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
 }
-.iu-opening button {
+
+/* Subtle ambient glow matching Light (blue/cyan) & Dark (crisp white/silver) */
+.iu-opening-bloom {
   position: absolute;
-  right: 24px;
-  bottom: max(24px, env(safe-area-inset-bottom));
-  padding: 10px 18px;
-  border: 1px solid var(--iu-border);
-  border-radius: 32px;
-  background: var(--iu-glass);
-  color: var(--iu-muted);
-  font: 600 13px var(--font-sans);
-  cursor: pointer;
+  width: min(64vw, 520px);
+  height: min(64vw, 520px);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--iu-primary) 20%, transparent) 0%,
+    color-mix(in srgb, var(--iu-secondary) 12%, transparent) 42%,
+    transparent 74%
+  );
+  filter: blur(42px);
+  opacity: 0.7;
+  transform: scale(0.75);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
 }
-.iu-routes {
-  stroke: var(--iu-secondary);
-  stroke-width: 1.6;
-  filter: drop-shadow(0 0 4px var(--iu-secondary));
+
+.iu-opening-bloom.is-wordmark {
+  transform: scale(1.22);
+  opacity: 0.9;
 }
-.iu-routes path {
-  stroke-dasharray: .36 1;
-  animation: iu-connect .72s cubic-bezier(.22,.62,.38,1) both;
+
+/* --- BEAT 1: INTERACTION CONSTELLATION --- */
+.iu-interact-stage {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.iu-routes path:nth-child(even) {
+
+.iu-interact-stage.is-leaving {
+  opacity: 0;
+  transform: scale(0.84);
+  pointer-events: none;
+}
+
+.iu-interact-svg {
+  width: min(82vw, 390px);
+  height: auto;
+  overflow: visible;
+}
+
+.iu-approach-line {
+  stroke-width: 1.75;
+  stroke-dasharray: 0.35 1;
+  opacity: 0;
+  animation: iu-approach-trace 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.iu-approach-left {
   stroke: var(--iu-primary);
-  animation-delay: 70ms;
 }
+
+.iu-approach-right {
+  stroke: var(--iu-secondary);
+}
+
+.iu-voice-halo {
+  fill: var(--iu-primary);
+  opacity: 0.18;
+}
+
+.iu-voice-dot {
+  fill: var(--iu-primary);
+}
+
+.iu-voice-dot-alt {
+  fill: var(--iu-ink);
+}
+
+.iu-voice-a {
+  animation: iu-voice-left 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-voice-b {
+  animation: iu-voice-right 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-union-spark {
+  fill: var(--iu-primary);
+  transform-origin: 205px 158px;
+  opacity: 0;
+  filter: drop-shadow(0 0 12px var(--iu-primary));
+  animation: iu-spark-pop 0.65s 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-meet-ring {
+  stroke: var(--iu-primary);
+  stroke-width: 1.5;
+  transform-origin: 205px 158px;
+  opacity: 0;
+}
+
+.iu-meet-ring-1 {
+  animation: iu-ripple 0.9s 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-meet-ring-2 {
+  stroke: var(--iu-secondary);
+  animation: iu-ripple 0.95s 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-meet-ring-3 {
+  animation: iu-ripple 1.0s 0.70s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-net-lines path {
+  stroke: var(--iu-ink);
+  stroke-opacity: 0.28;
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: iu-write 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.iu-outer-node {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iu-node-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.iu-node-halo {
+  fill: var(--iu-primary);
+  opacity: 0.14;
+}
+
+.iu-node-core {
+  fill: var(--iu-ink);
+}
+
+.iu-interact-caption {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--iu-muted);
+  opacity: 0;
+  animation: iu-caption-rise 0.55s 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- BEAT 2: INTERACTUP WORDMARK --- */
+.iu-wordmark-stage {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iu-wordmark-stage.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.iu-wordmark-svg {
+  width: min(76vw, 520px, 140vh);
+  overflow: visible;
+}
+
+.iu-energy-line {
+  stroke: var(--iu-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.iu-wordmark-stage.is-active .iu-energy-line {
+  animation: iu-energy-sweep 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .iu-word {
   stroke: var(--iu-ink);
-  animation: iu-settle .48s .26s both;
 }
+
+.iu-word-accent {
+  stroke: var(--iu-primary);
+}
+
 .iu-word path {
   stroke-dasharray: 1;
-  animation: iu-write .47s .24s ease-out both;
+  stroke-dashoffset: 1;
 }
-@keyframes iu-connect {
-  from { stroke-dashoffset: .36 }
-  to { stroke-dashoffset: -1 }
+
+.iu-wordmark-stage.is-active .iu-word path {
+  animation: iu-write 0.6s 0.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+.iu-word-dot {
+  fill: var(--iu-primary);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.iu-wordmark-stage.is-active .iu-word-dot {
+  animation: iu-node-pop 0.38s 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- PERSISTENT CONTROLS --- */
+.iu-intro-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-inline: 24px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.iu-controls-exit {
+  opacity: 0;
+}
+
+.iu-intro-status {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8px 16px;
+  border: 1px solid var(--iu-border-subtle);
+  border-radius: 9999px;
+  background: var(--iu-glass-strong);
+  backdrop-filter: blur(14px);
+  color: var(--iu-muted);
+  font: 600 10.5px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: iu-status-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.iu-skip-btn {
+  pointer-events: auto;
+  padding: 9px 18px;
+  border: 1px solid var(--iu-border);
+  border-radius: 9999px;
+  background: var(--iu-glass-strong);
+  backdrop-filter: blur(14px);
+  color: var(--iu-ink);
+  font: 600 12.5px var(--font-sans);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.iu-skip-btn:hover {
+  border-color: var(--iu-primary);
+  transform: translateY(-1px);
+}
+
+/* Keep header hidden cleanly until handoff */
+body[data-intro-stage="logo"] .iu-nav-bar,
+body[data-intro-stage="globe"] .iu-nav-bar,
+body[data-intro-stage="arcs"] .iu-nav-bar {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.iu-nav-bar {
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 640px) {
+  .iu-intro-status {
+    display: none;
+  }
+}
+
+/* Keyframes */
+@keyframes iu-voice-left {
+  0% { transform: translate(-180px, 46px) scale(0.75); opacity: 0 }
+  20% { opacity: 1 }
+  100% { transform: translate(0, 0) scale(1); opacity: 1 }
+}
+
+@keyframes iu-voice-right {
+  0% { transform: translate(180px, -46px) scale(0.75); opacity: 0 }
+  20% { opacity: 1 }
+  100% { transform: translate(0, 0) scale(1); opacity: 1 }
+}
+
+@keyframes iu-approach-trace {
+  0% { stroke-dashoffset: 0.35; opacity: 0 }
+  25% { opacity: 0.85 }
+  100% { stroke-dashoffset: -1; opacity: 0 }
+}
+
+@keyframes iu-spark-pop {
+  0% { opacity: 0; transform: scale(0.2) }
+  45% { opacity: 1; transform: scale(1.65) }
+  100% { opacity: 1; transform: scale(1) }
+}
+
+@keyframes iu-ripple {
+  0% { opacity: 0.68; transform: scale(0.45) }
+  100% { opacity: 0; transform: scale(4.6) }
+}
+
+@keyframes iu-node-pop {
+  0% { opacity: 0; transform: scale(0.2) }
+  65% { opacity: 1; transform: scale(1.22) }
+  100% { opacity: 1; transform: scale(1) }
+}
+
 @keyframes iu-write {
   from { stroke-dashoffset: 1 }
   to { stroke-dashoffset: 0 }
 }
-@keyframes iu-settle {
-  from { stroke: var(--iu-secondary); filter: drop-shadow(0 0 7px var(--iu-secondary)) }
-  to { stroke: var(--iu-ink); filter: none }
+
+@keyframes iu-energy-sweep {
+  0% { stroke-dashoffset: 1; opacity: 0 }
+  28% { opacity: 0.85 }
+  75% { stroke-dashoffset: 0; opacity: 0.45 }
+  100% { stroke-dashoffset: 0; opacity: 0 }
 }
-@keyframes iu-lift {
-  0%, 68% { transform: scale(1) }
-  100% { transform: scale(1.09) }
+
+@keyframes iu-caption-rise {
+  from { opacity: 0; transform: translateY(8px) }
+  to { opacity: 1; transform: translateY(0) }
 }
-@keyframes iu-reveal {
-  0%, 67% { opacity: 1 }
-  100% { opacity: 0; visibility: hidden }
+
+@keyframes iu-status-in {
+  from { opacity: 0; transform: translate(-50%, 8px) }
+  to { opacity: 1; transform: translate(-50%, 0) }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .iu-opening { display: none }
+  .iu-opening,
+  .iu-intro-controls {
+    display: none;
+  }
 }

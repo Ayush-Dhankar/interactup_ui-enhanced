@@ -66,7 +66,7 @@ const GalleryCard = forwardRef(function GalleryCard({ item, onOpen, reduce, acti
             className="h-full w-full rounded-xl object-contain"
           />
         ) : item.type === 'video' ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1D4ED8]/75 px-4 text-center text-white">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl bg-gradient-to-br from-[#09090B] via-[#18181B] to-[#3F3F46] px-4 text-center text-white">
             <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
               <Play size={22} className="ml-0.5 fill-white text-white" aria-hidden />
             </span>
@@ -83,7 +83,7 @@ const GalleryCard = forwardRef(function GalleryCard({ item, onOpen, reduce, acti
           </div>
         )}
 
-        <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-slate-950/70 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md">
+        <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md">
           {item.tag}
         </span>
       </div>
@@ -217,7 +217,7 @@ export function GalleryPage() {
   return (
     <section
       id="view-gallery"
-      className="min-h-[100svh] bg-[var(--iu-bg)] pb-20 pt-24 sm:pt-28"
+      className="min-h-[100svh] bg-transparent pb-20 pt-24 sm:pt-28"
     >
       <GalleryNetwork />
 
@@ -428,7 +428,7 @@ export function GalleryPage() {
               exit={{ opacity: 0 }}
               transition={{ duration: reduce ? 0 : 0.22 }}
               onClick={() => setActiveId(null)}
-              className="absolute inset-0 bg-slate-950/75 backdrop-blur-md"
+              className="absolute inset-0 bg-black/80 backdrop-blur-md"
               aria-hidden
             />
 
@@ -440,7 +440,7 @@ export function GalleryPage() {
               className="relative z-10 flex max-h-[90svh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] shadow-2xl"
             >
               {/* Media Display */}
-              <div className="gallery-media relative flex max-h-[60svh] items-center justify-center bg-slate-950">
+              <div className="gallery-media relative flex max-h-[60svh] items-center justify-center bg-black">
                 {activeItem.type === 'image' ? (
                   <img
                     key={activeItem.id}
@@ -463,7 +463,7 @@ export function GalleryPage() {
                   type="button"
                   onClick={() => setActiveId(null)}
                   aria-label="Close lightbox"
-                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition-colors hover:bg-slate-900 cursor-pointer"
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition-colors hover:bg-neutral-900 cursor-pointer"
                 >
                   <X size={18} aria-hidden />
                 </button>
@@ -478,7 +478,7 @@ export function GalleryPage() {
                           filteredItems[(activeIndex - 1 + filteredItems.length) % filteredItems.length].id
                         )
                       }
-                      className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition-colors hover:bg-slate-900 cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition-colors hover:bg-neutral-900 cursor-pointer"
                     >
                       <ChevronLeft size={20} aria-hidden />
                     </button>
@@ -488,7 +488,7 @@ export function GalleryPage() {
                       onClick={() =>
                         setActiveId(filteredItems[(activeIndex + 1) % filteredItems.length].id)
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition-colors hover:bg-slate-900 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition-colors hover:bg-neutral-900 cursor-pointer"
                     >
                       <ChevronRight size={20} aria-hidden />
                     </button>

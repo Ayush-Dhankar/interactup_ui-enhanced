@@ -109,7 +109,7 @@ export function MatchmakerPage({ onNavigateView }) {
   return (
     <section
       id="view-matchmaker"
-      className="min-h-[100svh] bg-[var(--iu-bg)] pb-20 pt-24 sm:pt-28"
+      className="min-h-[100svh] bg-transparent pb-20 pt-24 sm:pt-28"
     >
       <CircleNetwork />
       <div className="relative mx-auto max-w-3xl px-5 sm:px-8">

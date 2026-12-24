@@ -38,7 +38,7 @@ export function TeamLoginModal({ open, onClose, onExitComplete }) {
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             aria-hidden
           />
 

@@ -426,7 +426,7 @@ export function Sidebar({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: reduce ? 0 : 0.22 }}
-              className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm"
+              className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm"
             />
 
             <motion.aside

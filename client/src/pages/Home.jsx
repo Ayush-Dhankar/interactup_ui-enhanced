@@ -7,6 +7,7 @@ import { TeamLoginModal } from '@/components/layout/TeamLoginModal'
 import { ImpactModal } from '@/components/layout/ImpactModal'
 import { HomeLounge } from '@/components/home/HomeLounge'
 import { PhasePreview } from '@/components/home/PhasePreview'
+import { AmbientBackdrop } from '@/components/hero/AmbientBackdrop'
 import { loadPublicHomeData } from '@/services/interactupAdapter'
 import { EXTERNAL_LINKS, SIDEBAR_NAV_ITEMS } from '@/data/mockPublicData'
 import { useScrollTo } from '@/hooks/useScrollTo'
@@ -104,7 +105,10 @@ export function Home() {
     SIDEBAR_NAV_ITEMS.find((item) => item.id === activeView) ?? SIDEBAR_NAV_ITEMS[0]
 
   return (
-    <div className="min-h-svh bg-[var(--iu-bg)] text-[var(--iu-ink)] transition-colors duration-300">
+    <div className="relative min-h-svh bg-[var(--iu-bg)] text-[var(--iu-ink)] transition-colors duration-300">
+      {/* Full-bleed subtle blurred backdrop matched to every InteractUp screen */}
+      <AmbientBackdrop theme={theme} activeView={activeView} />
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-[var(--iu-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--iu-primary-fg)]"
@@ -124,7 +128,7 @@ export function Home() {
         onOpenLogin={() => setLoginOpen(true)}
       />
 
-      <main id="main-content" className="w-full">
+      <main id="main-content" className="relative z-10 w-full">
         <AnimatePresence mode="wait">
           {activeView === 'home' && homeData ? (
             <motion.div
@@ -188,7 +192,7 @@ export function Home() {
         </AnimatePresence>
       </main>
 
-      <footer className="iu-footer">
+      <footer className="iu-footer relative z-10">
         <svg aria-hidden="true" className="iu-footer-network" viewBox="0 0 620 160" fill="none">
           <g stroke="currentColor" opacity=".23">
             <circle cx="310" cy="236" r="170" />
